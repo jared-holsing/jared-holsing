@@ -22,9 +22,47 @@
     }
     header a { color: #f3eee4; text-decoration: none; font-size: 0.92rem; }
     h1 { margin: 0; font-size: 0.95rem; font-weight: 500; }
+    .stage { flex: 1; display: flex; min-height: 0; }
+    .frame-col { flex: 1; display: flex; flex-direction: column; min-width: 0; }
     iframe { flex: 1; width: 100%; border: 0; min-height: 0; background: #fff; }
     .source { margin: 0; padding: 0.65rem 1rem; font-size: 0.8rem; line-height: 1.4; overflow-wrap: anywhere; }
-    .source a { color: #f3eee4; }
+    .source a, .answer a, .find-out a { color: #f3eee4; }
+    aside {
+      width: 18.5rem;
+      flex: none;
+      box-sizing: border-box;
+      overflow: auto;
+      padding: 0.9rem 1rem 1.1rem;
+      border-left: 1px solid rgba(243, 238, 228, 0.28);
+    }
+    .note { margin: 0 0 1rem; font-size: 0.78rem; line-height: 1.4; }
+    aside form { margin: 0 0 1.15rem; }
+    aside label { display: block; margin-bottom: 0.35rem; font-size: 0.82rem; }
+    aside input {
+      width: 100%;
+      box-sizing: border-box;
+      background: #1c1c1a;
+      color: #f3eee4;
+      border: 1px solid rgba(243, 238, 228, 0.28);
+      padding: 0.45rem 0.55rem;
+      font: inherit;
+    }
+    aside button {
+      margin-top: 0.45rem;
+      background: #f3eee4;
+      color: #1c1c1a;
+      border: 0;
+      padding: 0.4rem 0.75rem;
+      font: inherit;
+      cursor: pointer;
+    }
+    .find-out, .answer { margin: 0.55rem 0 0; font-size: 0.8rem; line-height: 1.45; }
+    mark { background: #f3eee4; color: #1c1c1a; }
+    @media (max-width: 720px) {
+      .stage { flex-direction: column; }
+      .frame-col { min-height: 55vh; }
+      aside { width: auto; border-left: 0; border-top: 1px solid rgba(243, 238, 228, 0.28); }
+    }
   </style>
 </head>
 <body>
@@ -32,7 +70,152 @@
     <a href="/">Jared Holsing</a>
     <h1>Immigrants and public benefits</h1>
   </header>
-  <iframe src="https://forumtogether.org/article/fact-sheet-immigrants-and-public-benefits-in-2026/" title="Immigrants and public benefits"></iframe>
-  <p class="source"><a href="https://forumtogether.org/article/fact-sheet-immigrants-and-public-benefits-in-2026/">https://forumtogether.org/article/fact-sheet-immigrants-and-public-benefits-in-2026/</a></p>
+  <div class="stage">
+    <div class="frame-col">
+      <iframe src="https://forumtogether.org/article/fact-sheet-immigrants-and-public-benefits-in-2026/" title="Immigrants and public benefits"></iframe>
+      <p class="source"><a href="https://forumtogether.org/article/fact-sheet-immigrants-and-public-benefits-in-2026/">https://forumtogether.org/article/fact-sheet-immigrants-and-public-benefits-in-2026/</a></p>
+    </div>
+    <aside>
+      <p class="note">This search cannot see the article frame.</p>
+      <form id="find-form">
+        <label for="find">Find in page</label>
+        <input id="find" type="search" autocomplete="off">
+        <p class="find-out" aria-live="polite"></p>
+      </form>
+      <form id="ask-form">
+        <label for="question">Question</label>
+        <input id="question" type="text" autocomplete="off">
+        <button type="submit">Answer</button>
+        <p class="answer" aria-live="polite"></p>
+      </form>
+    </aside>
+  </div>
+  <script>
+    const sourceUrl = "https://forumtogether.org/article/fact-sheet-immigrants-and-public-benefits-in-2026/";
+    const summary = [
+      "This page shows a National Immigration Forum fact sheet from March 31, 2026, on immigrants and public benefits.",
+      "The sheet describes eligibility rules that come from the 1996 welfare law, further limits enacted in 2025, and a court order that has temporarily blocked part of a wider reading of which services count as federal public benefits.",
+      "It says undocumented immigrants are generally not eligible for major federal programs, including SNAP, TANF, SSI, non-emergency Medicaid, and federal housing aid.",
+      "It also says some services remain available regardless of immigration status, including public K-12 schools and emergency medical care."
+    ];
+    const stop = new Set("a an the of and or to for in on is are was be this that with from by at as it its if how what who when where why do does did can about into than then not no yes page tell me please just your you they their our".split(" "));
+
+    function words(value) {
+      return value.toLowerCase().replace(/[^a-z0-9]+/g, " ").split(" ").filter(word => word.length > 2 && !stop.has(word));
+    }
+
+    function related(left, right) {
+      return left === right || (left.length > 3 && right.startsWith(left)) || (right.length > 3 && left.startsWith(right));
+    }
+
+    function sourceLink() {
+      const link = document.createElement("a");
+      link.href = sourceUrl;
+      link.textContent = sourceUrl;
+      return link;
+    }
+
+    function clearMarks() {
+      document.querySelectorAll("mark").forEach(mark => {
+        mark.replaceWith(document.createTextNode(mark.textContent));
+      });
+      document.body.normalize();
+    }
+
+    function escapeRegExp(value) {
+      return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function highlight(query) {
+      const roots = [document.querySelector("header"), document.querySelector(".source"), document.querySelector(".note")];
+      const pattern = new RegExp(escapeRegExp(query), "gi");
+      let count = 0;
+      roots.forEach(root => {
+        if (!root) return;
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        const nodes = [];
+        while (walker.nextNode()) nodes.push(walker.currentNode);
+        nodes.forEach(node => {
+          pattern.lastIndex = 0;
+          if (!pattern.test(node.nodeValue)) return;
+          pattern.lastIndex = 0;
+          const fragment = document.createDocumentFragment();
+          let last = 0;
+          node.nodeValue.replace(pattern, (match, index) => {
+            fragment.append(node.nodeValue.slice(last, index));
+            const mark = document.createElement("mark");
+            mark.textContent = match;
+            fragment.append(mark);
+            last = index + match.length;
+            count += 1;
+            return match;
+          });
+          fragment.append(node.nodeValue.slice(last));
+          node.parentNode.replaceChild(fragment, node);
+        });
+      });
+      return count;
+    }
+
+    const findOut = document.querySelector(".find-out");
+    document.querySelector("#find").addEventListener("input", event => {
+      clearMarks();
+      findOut.replaceChildren();
+      const query = event.target.value.trim();
+      if (!query) return;
+      const visible = highlight(query);
+      const hits = summary.filter(sentence => sentence.toLowerCase().includes(query.toLowerCase()));
+      const total = visible + hits.length;
+      if (!total) {
+        findOut.textContent = "No matches in the text on this page.";
+        return;
+      }
+      findOut.textContent = total === 1 ? "1 match on this page." : total + " matches on this page.";
+      hits.forEach(sentence => {
+        const line = document.createElement("span");
+        line.textContent = " " + sentence;
+        findOut.append(line);
+      });
+    });
+    document.querySelector("#find-form").addEventListener("submit", event => event.preventDefault());
+
+    document.querySelector("#ask-form").addEventListener("submit", event => {
+      event.preventDefault();
+      const answer = document.querySelector(".answer");
+      const question = document.querySelector("#question").value.trim();
+      answer.replaceChildren();
+      if (!question) {
+        answer.textContent = "Type a question about this page.";
+        return;
+      }
+      if (/\b(how much|how many|percent|percentage|dollar|phone|address|email)\b|\$/i.test(question)) {
+        answer.append("This page does not have that answer. ");
+        answer.append(sourceLink());
+        return;
+      }
+      const asked = words(question);
+      let best = 0;
+      const chosen = [];
+      summary.forEach(sentence => {
+        const score = words(sentence).reduce((total, word) => total + (asked.some(item => related(item, word)) ? 1 : 0), 0);
+        if (score > best) {
+          best = score;
+          chosen.length = 0;
+          chosen.push(sentence);
+        } else if (score === best && score > 0) {
+          chosen.push(sentence);
+        }
+      });
+      const broad = /\b(what|about|summary|overview|explain|describe)\b/i.test(question);
+      if (!best && !broad) {
+        answer.append("This page does not have that answer. ");
+        answer.append(sourceLink());
+        return;
+      }
+      const text = (best ? chosen : summary.slice(0, 2)).join(" ");
+      answer.append(text + " ");
+      answer.append(sourceLink());
+    });
+  </script>
 </body>
 </html>
