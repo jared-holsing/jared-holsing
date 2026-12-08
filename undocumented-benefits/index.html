@@ -286,6 +286,11 @@
         answer.textContent = "Type a question about this page.";
         return;
       }
+      const asksAboutSchool = /\b(education|school|k-12|k12)\b/i.test(question);
+      if (status.value === "undocumented" && (benefit.value === "education" || asksAboutSchool)) {
+        answer.textContent = "Yes. Undocumented children can attend public K-12 school for free.";
+        return;
+      }
       const coveredBenefit = benefit.value === "education" || benefit.value === "health-care" || (status.value === "undocumented" && (benefit.value === "cash" || benefit.value === "food" || benefit.value === "housing"));
       if (level.value !== "federal" || !coveredBenefit) {
         answer.textContent = "The summary does not cover " + topic + ".";
