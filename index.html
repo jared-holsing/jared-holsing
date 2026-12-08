@@ -9,9 +9,65 @@
     html, body { margin: 0; height: 100%; background: #1c1c1a; }
     body { display: grid; place-items: center; }
     img { width: 100%; height: 100vh; object-fit: contain; display: block; }
+    nav {
+      position: fixed;
+      top: 1.15rem;
+      left: 1.25rem;
+      z-index: 2;
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+    .projects { position: relative; }
+    .projects summary {
+      list-style: none;
+      cursor: pointer;
+      color: #f3eee4;
+      background: #1c1c1a;
+      border: 1px solid rgba(243, 238, 228, 0.28);
+      padding: 0.45rem 0.85rem;
+      font-size: 0.92rem;
+    }
+    .projects summary::-webkit-details-marker { display: none; }
+    .projects summary::after {
+      content: "";
+      display: inline-block;
+      margin-left: 0.5rem;
+      border: 4px solid transparent;
+      border-top-color: #f3eee4;
+      vertical-align: 2px;
+    }
+    .projects[open] summary::after {
+      border-top-color: transparent;
+      border-bottom-color: #f3eee4;
+      vertical-align: 5px;
+    }
+    .menu {
+      position: absolute;
+      top: calc(100% + 0.35rem);
+      left: 0;
+      min-width: 17rem;
+      background: #1c1c1a;
+      border: 1px solid rgba(243, 238, 228, 0.28);
+      padding: 0.3rem 0;
+    }
+    .menu a {
+      display: block;
+      color: #f3eee4;
+      text-decoration: none;
+      padding: 0.55rem 0.9rem;
+      font-size: 0.92rem;
+    }
+    .menu a:hover, .menu a:focus { background: #2a2a27; }
   </style>
 </head>
 <body>
+  <nav aria-label="Primary">
+    <details class="projects">
+      <summary>Projects</summary>
+      <div class="menu">
+        <a href="/undocumented-benefits/">Immigrants and public benefits</a>
+      </div>
+    </details>
+  </nav>
   <img src="landing.jpg" alt="Thoughts and projects at the intersection of theology, politics, and culture.">
 </body>
 </html>
