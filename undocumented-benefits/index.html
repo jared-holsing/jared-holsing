@@ -49,14 +49,19 @@
       font: inherit;
     }
     .choice { margin: 0 0 0.4rem; border: 1px solid rgba(243, 238, 228, 0.28); }
+    .choices-bar { display: flex; justify-content: flex-end; margin: 0 0 0.35rem; }
     .choice summary {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
       cursor: pointer;
       padding: 0.4rem 0.65rem;
       font-size: 0.82rem;
       list-style: none;
     }
     .choice summary::-webkit-details-marker { display: none; }
-    .choice summary::after {
+    .summary-label { display: inline-flex; align-items: center; }
+    .summary-label::after {
       content: "";
       display: inline-block;
       margin-left: 0.45rem;
@@ -64,11 +69,25 @@
       border-top-color: #f3eee4;
       vertical-align: 2px;
     }
-    .choice[open] summary::after {
+    .choice[open] .summary-label::after {
       border-top-color: transparent;
       border-bottom-color: #f3eee4;
       vertical-align: 5px;
     }
+    .icon-button {
+      margin: 0 0 0 auto;
+      width: 1.35rem;
+      height: 1.35rem;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      color: #f3eee4;
+      border: 0;
+      cursor: pointer;
+    }
+    .icon-button svg { width: 0.95rem; height: 0.95rem; display: block; }
     .choice fieldset { margin: 0; padding: 0.15rem 0.7rem 0.45rem; border: 0; }
     .choice label {
       display: flex;
@@ -79,7 +98,7 @@
       cursor: pointer;
     }
     .choice input { width: auto; margin: 0; accent-color: #f3eee4; }
-    aside button {
+    aside button:not(.icon-button) {
       margin-top: 0.45rem;
       background: #f3eee4;
       color: #1c1c1a;
@@ -116,8 +135,13 @@
       </form>
       <form id="ask-form">
         <div class="choices">
+          <div class="choices-bar">
+            <button type="button" class="icon-button" data-clear="all" aria-label="Clear all">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.4 5.4l5.2 5.2M10.6 5.4L5.4 10.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            </button>
+          </div>
           <details class="choice">
-            <summary>Status</summary>
+            <summary><span class="summary-label">Status</span><button type="button" class="icon-button" data-clear="status" aria-label="Clear status"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.4 5.4l5.2 5.2M10.6 5.4L5.4 10.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button></summary>
             <fieldset>
               <label><input type="radio" name="status" value="refugee"> refugee</label>
               <label><input type="radio" name="status" value="temporary-protected-status"> temporary protected status</label>
@@ -128,7 +152,7 @@
             </fieldset>
           </details>
           <details class="choice">
-            <summary>Benefit type</summary>
+            <summary><span class="summary-label">Benefit type</span><button type="button" class="icon-button" data-clear="benefit" aria-label="Clear benefit type"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.4 5.4l5.2 5.2M10.6 5.4L5.4 10.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button></summary>
             <fieldset>
               <label><input type="radio" name="benefit" value="cash"> cash</label>
               <label><input type="radio" name="benefit" value="food"> food</label>
@@ -140,7 +164,7 @@
             </fieldset>
           </details>
           <details class="choice">
-            <summary>Level</summary>
+            <summary><span class="summary-label">Level</span><button type="button" class="icon-button" data-clear="level" aria-label="Clear level"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.4 5.4l5.2 5.2M10.6 5.4L5.4 10.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button></summary>
             <fieldset>
               <label><input type="radio" name="level" value="federal"> federal</label>
               <label><input type="radio" name="level" value="state"> state</label>
@@ -346,6 +370,17 @@
       }
       const quote = matchingPassage(sheet, question, status.value, benefit.value, level.value);
       answer.textContent = quote || "Nothing on this page matches that question.";
+    });
+
+    document.querySelectorAll("[data-clear]").forEach(button => {
+      button.addEventListener("mousedown", event => event.stopPropagation());
+      button.addEventListener("click", event => {
+        event.preventDefault();
+        event.stopPropagation();
+        const which = button.getAttribute("data-clear");
+        const selector = which === "all" ? ".choices input[type=radio]" : "input[name='" + which + "']";
+        document.querySelectorAll(selector).forEach(input => { input.checked = false; });
+      });
     });
 
     document.querySelector("#show-section").addEventListener("click", () => {
