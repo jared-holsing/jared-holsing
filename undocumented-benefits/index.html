@@ -373,13 +373,16 @@
         }
       });
       if (!best) {
+        const names = joinList(selected.map(filter => filter.label));
         return {
-          message: "No passage matches " + joinList(selected.map(filter => filter.label)) + " together.",
+          message: names ? "No passage matches " + names + " together." : "Nothing in the fact sheet matches that question.",
           hash: "main-content"
         };
       }
+      const quote = "\u201c" + best.quote + "\u201d";
+      const names = joinList(selected.map(filter => filter.label));
       return {
-        message: "For " + joinList(selected.map(filter => filter.label)) + ": \u201c" + best.quote + "\u201d",
+        message: names ? "For " + names + ": " + quote : quote,
         hash: hashForQuote(best.quote)
       };
     }
@@ -430,11 +433,6 @@
       const benefit = document.querySelector("input[name='benefit']:checked");
       const level = document.querySelector("input[name='level']:checked");
       answer.replaceChildren();
-      if (!status || !benefit || !level) {
-        answer.textContent = "Choose a status, a benefit type, and a level, then ask a question.";
-        sectionHash = "main-content";
-        return;
-      }
       if (!question) {
         answer.textContent = "Type a question about this page.";
         sectionHash = "main-content";
@@ -448,7 +446,7 @@
         sectionHash = "main-content";
         return;
       }
-      const found = searchSheet(sheet, question, status.value, benefit.value, level.value);
+      const found = searchSheet(sheet, question, status && status.value, benefit && benefit.value, level && level.value);
       sectionHash = found.hash;
       answer.textContent = found.message;
     });
