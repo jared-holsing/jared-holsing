@@ -35,10 +35,11 @@
       padding: 0.9rem 1rem 1.1rem;
       border-left: 1px solid rgba(243, 238, 228, 0.28);
     }
-    .note { margin: 0 0 1rem; font-size: 0.78rem; line-height: 1.4; }
-    aside form { margin: 0 0 1.15rem; }
+    .note { margin: 0 0 0.65rem; font-size: 0.78rem; line-height: 1.4; }
+    aside form { margin: 0 0 0.7rem; }
     aside label { display: block; margin-bottom: 0.35rem; font-size: 0.82rem; }
-    aside input {
+    aside input[type="search"],
+    aside input[type="text"] {
       width: 100%;
       box-sizing: border-box;
       background: #1c1c1a;
@@ -47,6 +48,17 @@
       padding: 0.45rem 0.55rem;
       font: inherit;
     }
+    .status { margin: 0 0 0.55rem; padding: 0; border: 0; }
+    .status legend { margin-bottom: 0.3rem; font-size: 0.82rem; }
+    .status label {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin: 0.12rem 0;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .status input { width: auto; margin: 0; accent-color: #f3eee4; }
     aside button {
       margin-top: 0.45rem;
       background: #f3eee4;
@@ -83,6 +95,15 @@
         <p class="find-out" aria-live="polite"></p>
       </form>
       <form id="ask-form">
+        <fieldset class="status">
+          <legend>Status</legend>
+          <label><input type="radio" name="status" value="refugee"> refugee</label>
+          <label><input type="radio" name="status" value="temporary-protected-status"> temporary protected status</label>
+          <label><input type="radio" name="status" value="undocumented"> undocumented</label>
+          <label><input type="radio" name="status" value="visa-overstay"> visa overstay</label>
+          <label><input type="radio" name="status" value="lawful-permanent-resident"> lawful permanent resident</label>
+          <label><input type="radio" name="status" value="asylee"> asylee</label>
+        </fieldset>
         <label for="question">Question</label>
         <input id="question" type="text" autocomplete="off">
         <button type="submit">Answer</button>
@@ -93,19 +114,37 @@
   <script>
     const sourceUrl = "https://forumtogether.org/article/fact-sheet-immigrants-and-public-benefits-in-2026/";
     const summary = [
-      "This page shows a National Immigration Forum fact sheet from March 31, 2026, on immigrants and public benefits.",
-      "The sheet describes eligibility rules that come from the 1996 welfare law, further limits enacted in 2025, and a court order that has temporarily blocked part of a wider reading of which services count as federal public benefits.",
-      "It says undocumented immigrants are generally not eligible for major federal programs, including SNAP, TANF, SSI, non-emergency Medicaid, and federal housing aid.",
-      "It also says some services remain available regardless of immigration status, including public K-12 schools and emergency medical care."
+      { scope: "page", text: "This page shows a National Immigration Forum fact sheet from March 31, 2026, on immigrants and public benefits." },
+      { scope: "page", text: "The sheet describes eligibility rules that come from the 1996 welfare law, further limits enacted in 2025, and a court order that has temporarily blocked part of a wider reading of which services count as federal public benefits." },
+      { scope: "undocumented", text: "It says undocumented immigrants are generally not eligible for major federal programs, including SNAP, TANF, SSI, non-emergency Medicaid, and federal housing aid." },
+      { scope: "any", text: "It also says some services remain available regardless of immigration status, including public K-12 schools and emergency medical care." }
     ];
-    const stop = new Set("a an the of and or to for in on is are was be this that with from by at as it its if how what who when where why do does did can about into than then not no yes page tell me please just your you they their our".split(" "));
+    const statusNames = {
+      refugee: "a refugee",
+      "temporary-protected-status": "temporary protected status",
+      undocumented: "undocumented status",
+      "visa-overstay": "a visa overstay",
+      "lawful-permanent-resident": "a lawful permanent resident",
+      asylee: "an asylee"
+    };
+    const statusLabels = {
+      refugee: "refugee",
+      "temporary-protected-status": "temporary protected status",
+      undocumented: "undocumented",
+      "visa-overstay": "visa overstay",
+      "lawful-permanent-resident": "lawful permanent resident",
+      asylee: "asylee"
+    };
+    const stop = new Set("a an the of and or to for in on is are was be this that with from by at as it its if how what who when where why do does did can about into than then not no yes page tell me please just your you they their our status".split(" "));
 
     function words(value) {
       return value.toLowerCase().replace(/[^a-z0-9]+/g, " ").split(" ").filter(word => word.length > 2 && !stop.has(word));
     }
 
     function related(left, right) {
-      return left === right || (left.length > 3 && right.startsWith(left)) || (right.length > 3 && left.startsWith(right));
+      if (left === right) return true;
+      if (left.length < 5 || right.length < 5) return false;
+      return left.startsWith(right) || right.startsWith(left);
     }
 
     function sourceLink() {
@@ -127,7 +166,7 @@
     }
 
     function highlight(query) {
-      const roots = [document.querySelector("header"), document.querySelector(".source"), document.querySelector(".note")];
+      const roots = [document.querySelector("header"), document.querySelector(".source"), document.querySelector(".note"), document.querySelector(".status")];
       const pattern = new RegExp(escapeRegExp(query), "gi");
       let count = 0;
       roots.forEach(root => {
@@ -164,7 +203,7 @@
       const query = event.target.value.trim();
       if (!query) return;
       const visible = highlight(query);
-      const hits = summary.filter(sentence => sentence.toLowerCase().includes(query.toLowerCase()));
+      const hits = summary.filter(sentence => sentence.text.toLowerCase().includes(query.toLowerCase()));
       const total = visible + hits.length;
       if (!total) {
         findOut.textContent = "No matches in the text on this page.";
@@ -173,7 +212,7 @@
       findOut.textContent = total === 1 ? "1 match on this page." : total + " matches on this page.";
       hits.forEach(sentence => {
         const line = document.createElement("span");
-        line.textContent = " " + sentence;
+        line.textContent = " " + sentence.text;
         findOut.append(line);
       });
     });
@@ -183,21 +222,35 @@
       event.preventDefault();
       const answer = document.querySelector(".answer");
       const question = document.querySelector("#question").value.trim();
+      const selected = document.querySelector("input[name='status']:checked");
       answer.replaceChildren();
+      if (!selected) {
+        answer.textContent = "Select a status, then ask a question.";
+        return;
+      }
+      const lead = "For " + statusNames[selected.value] + ", ";
       if (!question) {
         answer.textContent = "Type a question about this page.";
         return;
       }
-      if (/\b(how much|how many|percent|percentage|dollar|phone|address|email)\b|\$/i.test(question)) {
-        answer.append("This page does not have that answer. ");
+      const missing = () => {
+        answer.append(lead + "this page does not have that answer. ");
         answer.append(sourceLink());
+      };
+      const uncovered = () => {
+        answer.append("The summary does not cover " + statusLabels[selected.value] + ". ");
+        answer.append(sourceLink());
+      };
+      if (/\b(how much|how many|percent|percentage|dollar|phone|address|email)\b|\$/i.test(question)) {
+        missing();
         return;
       }
+      const pool = summary.filter(sentence => sentence.scope !== "undocumented" || selected.value === "undocumented");
       const asked = words(question);
       let best = 0;
       const chosen = [];
-      summary.forEach(sentence => {
-        const score = words(sentence).reduce((total, word) => total + (asked.some(item => related(item, word)) ? 1 : 0), 0);
+      pool.forEach(sentence => {
+        const score = words(sentence.text).reduce((total, word) => total + (asked.some(item => related(item, word)) ? 1 : 0), 0);
         if (score > best) {
           best = score;
           chosen.length = 0;
@@ -207,13 +260,19 @@
         }
       });
       const broad = /\b(what|about|summary|overview|explain|describe)\b/i.test(question);
-      if (!best && !broad) {
-        answer.append("This page does not have that answer. ");
-        answer.append(sourceLink());
+      const program = /\b(snap|tanf|ssi|medicaid|housing|chip|benefit|benefits|eligible|eligibility|program|programs|aid)\b/i.test(question);
+      const universal = chosen.some(sentence => sentence.scope === "any");
+      if (selected.value !== "undocumented" && program && !universal) {
+        uncovered();
         return;
       }
-      const text = (best ? chosen : summary.slice(0, 2)).join(" ");
-      answer.append(text + " ");
+      if (!best && !broad) {
+        missing();
+        return;
+      }
+      const picked = best ? chosen : summary.filter(sentence => sentence.scope === "page");
+      const text = picked.map(sentence => sentence.text).join(" ");
+      answer.append(lead + text.charAt(0).toLowerCase() + text.slice(1) + " ");
       answer.append(sourceLink());
     });
   </script>
