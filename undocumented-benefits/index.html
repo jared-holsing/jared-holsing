@@ -166,22 +166,6 @@
       { scope: "undocumented", text: "It says undocumented immigrants are generally not eligible for major federal programs, including SNAP, TANF, SSI, non-emergency Medicaid, and federal housing aid." },
       { scope: "any", text: "It also says some services remain available regardless of immigration status, including public K-12 schools and emergency medical care." }
     ];
-    const statusNames = {
-      refugee: "a refugee",
-      "temporary-protected-status": "temporary protected status",
-      undocumented: "undocumented status",
-      "visa-overstay": "a visa overstay",
-      "lawful-permanent-resident": "a lawful permanent resident",
-      asylee: "an asylee"
-    };
-    const statusLabels = {
-      refugee: "refugee",
-      "temporary-protected-status": "temporary protected status",
-      undocumented: "undocumented",
-      "visa-overstay": "visa overstay",
-      "lawful-permanent-resident": "lawful permanent resident",
-      asylee: "asylee"
-    };
     const stop = new Set("a an the of and or to for in on is are was be this that with from by at as it its if how what who when where why do does did can about into than then not no yes page tell me please just your you they their our status".split(" "));
 
     function words(value) {
@@ -192,6 +176,83 @@
       if (left === right) return true;
       if (left.length < 5 || right.length < 5) return false;
       return left.startsWith(right) || right.startsWith(left);
+    }
+
+    function passagesOf(text) {
+      const units = [];
+      text.split(/\n+/).forEach(line => {
+        const clean = line.trim();
+        if (!clean || clean === "-") return;
+        if (clean.startsWith("- ") || clean.length < 220) {
+          units.push(clean.replace(/^- /, ""));
+          return;
+        }
+        clean.split(/(?<=[.?!])\s+/).forEach(sentence => {
+          const bit = sentence.trim();
+          if (bit) units.push(bit);
+        });
+      });
+      return units;
+    }
+
+    function questionHits(passage, question) {
+      const passageWords = words(passage);
+      let count = words(question).reduce((total, word) => total + (passageWords.some(item => related(item, word)) ? 1 : 0), 0);
+      if (/\b(k-12|k12|k–12)\b/i.test(question) && /k[-–]12/i.test(passage)) count += 2;
+      return count;
+    }
+
+    function radioTerms(status, benefit, level) {
+      const terms = {
+        refugee: ["refugee", "refugees"],
+        "temporary-protected-status": ["temporary protected", "tps"],
+        undocumented: ["undocumented"],
+        "visa-overstay": ["overstay", "visa overstay"],
+        "lawful-permanent-resident": ["lawful permanent", "green card"],
+        asylee: ["asylee", "asylees", "asylum"],
+        cash: ["tanf", "ssi", "cash"],
+        food: ["snap", "nutrition", "food"],
+        "health-care": ["medicaid", "chip", "medical", "health"],
+        housing: ["housing", "hud", "section 8"],
+        education: ["school", "schools", "education", "k-12", "k–12"],
+        "tax-funded": ["tax"],
+        "privately-funded": ["private", "privately"],
+        federal: ["federal"],
+        state: ["state", "states"],
+        local: ["local"],
+        nonprofit: ["nonprofit"]
+      };
+      return {
+        status: terms[status] || [],
+        benefit: terms[benefit] || [],
+        level: terms[level] || []
+      };
+    }
+
+    function matchingPassage(text, question, status, benefit, level) {
+      const groups = radioTerms(status, benefit, level);
+      const hit = (passage, list) => {
+        const masked = passage.toLowerCase().replace(/united states/g, " ");
+        return list.some(term => {
+          const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          return new RegExp("(?:^|[^a-z0-9])" + escaped + "(?:$|[^a-z0-9])").test(masked);
+        });
+      };
+      let best = "";
+      let bestScore = 0;
+      passagesOf(text).forEach(passage => {
+        const asked = questionHits(passage, question);
+        const statusHit = hit(passage, groups.status) ? 1 : 0;
+        const benefitHit = hit(passage, groups.benefit) ? 1 : 0;
+        const levelHit = hit(passage, groups.level) ? 1 : 0;
+        if (!asked || !statusHit || !benefitHit) return;
+        const score = asked * 3 + statusHit * 5 + benefitHit * 3 + levelHit;
+        if (score > bestScore || (score === bestScore && passage.length < best.length)) {
+          bestScore = score;
+          best = passage;
+        }
+      });
+      return best ? "\u201c" + best + "\u201d" : "";
     }
 
     function clearMarks() {
@@ -258,7 +319,7 @@
     });
     document.querySelector("#find-form").addEventListener("submit", event => event.preventDefault());
 
-    document.querySelector("#ask-form").addEventListener("submit", event => {
+    document.querySelector("#ask-form").addEventListener("submit", async event => {
       event.preventDefault();
       const answer = document.querySelector(".answer");
       const question = document.querySelector("#question").value.trim();
@@ -270,62 +331,21 @@
         answer.textContent = "Choose a status, a benefit type, and a level, then ask a question.";
         return;
       }
-      const benefitLabels = {
-        cash: "cash",
-        food: "food",
-        "health-care": "health care",
-        housing: "housing",
-        education: "education",
-        "tax-funded": "tax-funded benefits",
-        "privately-funded": "privately funded benefits"
-      };
-      const levelLabels = { federal: "federal", state: "state", local: "local", nonprofit: "nonprofit" };
-      const lead = "For " + statusNames[status.value] + ", " + benefitLabels[benefit.value] + ", and the " + levelLabels[level.value] + " level, ";
-      const topic = statusLabels[status.value] + ", " + benefitLabels[benefit.value] + ", and the " + levelLabels[level.value] + " level";
       if (!question) {
         answer.textContent = "Type a question about this page.";
         return;
       }
-      const asksAboutSchool = /\b(education|school|k-12|k12)\b/i.test(question);
-      if (status.value === "undocumented" && (benefit.value === "education" || asksAboutSchool)) {
-        answer.textContent = "Yes. Undocumented children can attend public K-12 school for free.";
+      let sheet = "";
+      try {
+        const response = await fetch("fact-sheet.txt");
+        if (!response.ok) throw new Error("missing");
+        sheet = await response.text();
+      } catch (error) {
+        answer.textContent = "The fact sheet text on this page could not be read.";
         return;
       }
-      const coveredBenefit = benefit.value === "education" || benefit.value === "health-care" || (status.value === "undocumented" && (benefit.value === "cash" || benefit.value === "food" || benefit.value === "housing"));
-      if (level.value !== "federal" || !coveredBenefit) {
-        answer.textContent = "The summary does not cover " + topic + ".";
-        return;
-      }
-      if (/\b(how much|how many|percent|percentage|dollar|phone|address|email)\b|\$/i.test(question)) {
-        answer.textContent = lead + "this page does not have that answer.";
-        return;
-      }
-      const pool = summary.filter(sentence => {
-        if (sentence.scope === "undocumented") return status.value === "undocumented" && benefit.value !== "education";
-        if (sentence.scope === "any") return benefit.value === "education" || benefit.value === "health-care";
-        return true;
-      });
-      const asked = words(question);
-      let best = 0;
-      const chosen = [];
-      pool.forEach(sentence => {
-        const score = words(sentence.text).reduce((total, word) => total + (asked.some(item => related(item, word)) ? 1 : 0), 0);
-        if (score > best) {
-          best = score;
-          chosen.length = 0;
-          chosen.push(sentence);
-        } else if (score === best && score > 0) {
-          chosen.push(sentence);
-        }
-      });
-      const broad = /\b(what|about|summary|overview|explain|describe)\b/i.test(question);
-      if (!best && !broad) {
-        answer.textContent = lead + "this page does not have that answer.";
-        return;
-      }
-      const picked = best ? chosen : pool.filter(sentence => sentence.scope === "page");
-      const text = picked.map(sentence => sentence.text).join(" ");
-      answer.textContent = lead + text.charAt(0).toLowerCase() + text.slice(1);
+      const quote = matchingPassage(sheet, question, status.value, benefit.value, level.value);
+      answer.textContent = quote || "Nothing on this page matches that question.";
     });
 
     document.querySelector("#show-section").addEventListener("click", () => {
