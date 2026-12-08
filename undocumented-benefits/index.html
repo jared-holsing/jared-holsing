@@ -26,7 +26,7 @@
     .frame-col { flex: 1; display: flex; flex-direction: column; min-width: 0; }
     iframe { flex: 1; width: 100%; border: 0; min-height: 0; background: #fff; }
     .source { margin: 0; padding: 0.65rem 1rem; font-size: 0.8rem; line-height: 1.4; overflow-wrap: anywhere; }
-    .source a, .answer a, .find-out a { color: #f3eee4; }
+    .source a, .find-out a { color: #f3eee4; }
     aside {
       width: 18.5rem;
       flex: none;
@@ -48,9 +48,29 @@
       padding: 0.45rem 0.55rem;
       font: inherit;
     }
-    .status { margin: 0 0 0.55rem; padding: 0; border: 0; }
-    .status legend { margin-bottom: 0.3rem; font-size: 0.82rem; }
-    .status label {
+    .choice { margin: 0 0 0.4rem; border: 1px solid rgba(243, 238, 228, 0.28); }
+    .choice summary {
+      cursor: pointer;
+      padding: 0.4rem 0.65rem;
+      font-size: 0.82rem;
+      list-style: none;
+    }
+    .choice summary::-webkit-details-marker { display: none; }
+    .choice summary::after {
+      content: "";
+      display: inline-block;
+      margin-left: 0.45rem;
+      border: 4px solid transparent;
+      border-top-color: #f3eee4;
+      vertical-align: 2px;
+    }
+    .choice[open] summary::after {
+      border-top-color: transparent;
+      border-bottom-color: #f3eee4;
+      vertical-align: 5px;
+    }
+    .choice fieldset { margin: 0; padding: 0.15rem 0.7rem 0.45rem; border: 0; }
+    .choice label {
       display: flex;
       align-items: center;
       gap: 0.45rem;
@@ -58,7 +78,7 @@
       font-size: 0.8rem;
       cursor: pointer;
     }
-    .status input { width: auto; margin: 0; accent-color: #f3eee4; }
+    .choice input { width: auto; margin: 0; accent-color: #f3eee4; }
     aside button {
       margin-top: 0.45rem;
       background: #f3eee4;
@@ -68,7 +88,7 @@
       font: inherit;
       cursor: pointer;
     }
-    .find-out, .answer { margin: 0.55rem 0 0; font-size: 0.8rem; line-height: 1.45; }
+    .find-out, .answer, .scroll-note { margin: 0.55rem 0 0; font-size: 0.8rem; line-height: 1.45; }
     mark { background: #f3eee4; color: #1c1c1a; }
     @media (max-width: 720px) {
       .stage { flex-direction: column; }
@@ -84,7 +104,7 @@
   </header>
   <div class="stage">
     <div class="frame-col">
-      <iframe src="https://forumtogether.org/article/fact-sheet-immigrants-and-public-benefits-in-2026/" title="Immigrants and public benefits"></iframe>
+      <iframe id="sheet" src="https://forumtogether.org/article/fact-sheet-immigrants-and-public-benefits-in-2026/" title="Immigrants and public benefits"></iframe>
       <p class="source"><a href="https://forumtogether.org/article/fact-sheet-immigrants-and-public-benefits-in-2026/">https://forumtogether.org/article/fact-sheet-immigrants-and-public-benefits-in-2026/</a></p>
     </div>
     <aside>
@@ -95,19 +115,46 @@
         <p class="find-out" aria-live="polite"></p>
       </form>
       <form id="ask-form">
-        <fieldset class="status">
-          <legend>Status</legend>
-          <label><input type="radio" name="status" value="refugee"> refugee</label>
-          <label><input type="radio" name="status" value="temporary-protected-status"> temporary protected status</label>
-          <label><input type="radio" name="status" value="undocumented"> undocumented</label>
-          <label><input type="radio" name="status" value="visa-overstay"> visa overstay</label>
-          <label><input type="radio" name="status" value="lawful-permanent-resident"> lawful permanent resident</label>
-          <label><input type="radio" name="status" value="asylee"> asylee</label>
-        </fieldset>
+        <div class="choices">
+          <details class="choice">
+            <summary>Status</summary>
+            <fieldset>
+              <label><input type="radio" name="status" value="refugee"> refugee</label>
+              <label><input type="radio" name="status" value="temporary-protected-status"> temporary protected status</label>
+              <label><input type="radio" name="status" value="undocumented"> undocumented</label>
+              <label><input type="radio" name="status" value="visa-overstay"> visa overstay</label>
+              <label><input type="radio" name="status" value="lawful-permanent-resident"> lawful permanent resident</label>
+              <label><input type="radio" name="status" value="asylee"> asylee</label>
+            </fieldset>
+          </details>
+          <details class="choice">
+            <summary>Benefit type</summary>
+            <fieldset>
+              <label><input type="radio" name="benefit" value="cash"> cash</label>
+              <label><input type="radio" name="benefit" value="food"> food</label>
+              <label><input type="radio" name="benefit" value="health-care"> health care</label>
+              <label><input type="radio" name="benefit" value="housing"> housing</label>
+              <label><input type="radio" name="benefit" value="education"> education</label>
+              <label><input type="radio" name="benefit" value="tax-funded"> tax-funded</label>
+              <label><input type="radio" name="benefit" value="privately-funded"> privately funded</label>
+            </fieldset>
+          </details>
+          <details class="choice">
+            <summary>Level</summary>
+            <fieldset>
+              <label><input type="radio" name="level" value="federal"> federal</label>
+              <label><input type="radio" name="level" value="state"> state</label>
+              <label><input type="radio" name="level" value="local"> local</label>
+              <label><input type="radio" name="level" value="nonprofit"> nonprofit</label>
+            </fieldset>
+          </details>
+        </div>
         <label for="question">Question</label>
         <input id="question" type="text" autocomplete="off">
         <button type="submit">Answer</button>
         <p class="answer" aria-live="polite"></p>
+        <button type="button" id="show-section">Show this section</button>
+        <p class="scroll-note" aria-live="polite"></p>
       </form>
     </aside>
   </div>
@@ -147,13 +194,6 @@
       return left.startsWith(right) || right.startsWith(left);
     }
 
-    function sourceLink() {
-      const link = document.createElement("a");
-      link.href = sourceUrl;
-      link.textContent = sourceUrl;
-      return link;
-    }
-
     function clearMarks() {
       document.querySelectorAll("mark").forEach(mark => {
         mark.replaceWith(document.createTextNode(mark.textContent));
@@ -166,7 +206,7 @@
     }
 
     function highlight(query) {
-      const roots = [document.querySelector("header"), document.querySelector(".source"), document.querySelector(".note"), document.querySelector(".status")];
+      const roots = [document.querySelector("header"), document.querySelector(".source"), document.querySelector(".note"), document.querySelector(".choices")];
       const pattern = new RegExp(escapeRegExp(query), "gi");
       let count = 0;
       roots.forEach(root => {
@@ -222,30 +262,44 @@
       event.preventDefault();
       const answer = document.querySelector(".answer");
       const question = document.querySelector("#question").value.trim();
-      const selected = document.querySelector("input[name='status']:checked");
+      const status = document.querySelector("input[name='status']:checked");
+      const benefit = document.querySelector("input[name='benefit']:checked");
+      const level = document.querySelector("input[name='level']:checked");
       answer.replaceChildren();
-      if (!selected) {
-        answer.textContent = "Select a status, then ask a question.";
+      if (!status || !benefit || !level) {
+        answer.textContent = "Choose a status, a benefit type, and a level, then ask a question.";
         return;
       }
-      const lead = "For " + statusNames[selected.value] + ", ";
+      const benefitLabels = {
+        cash: "cash",
+        food: "food",
+        "health-care": "health care",
+        housing: "housing",
+        education: "education",
+        "tax-funded": "tax-funded benefits",
+        "privately-funded": "privately funded benefits"
+      };
+      const levelLabels = { federal: "federal", state: "state", local: "local", nonprofit: "nonprofit" };
+      const lead = "For " + statusNames[status.value] + ", " + benefitLabels[benefit.value] + ", and the " + levelLabels[level.value] + " level, ";
+      const topic = statusLabels[status.value] + ", " + benefitLabels[benefit.value] + ", and the " + levelLabels[level.value] + " level";
       if (!question) {
         answer.textContent = "Type a question about this page.";
         return;
       }
-      const missing = () => {
-        answer.append(lead + "this page does not have that answer. ");
-        answer.append(sourceLink());
-      };
-      const uncovered = () => {
-        answer.append("The summary does not cover " + statusLabels[selected.value] + ". ");
-        answer.append(sourceLink());
-      };
-      if (/\b(how much|how many|percent|percentage|dollar|phone|address|email)\b|\$/i.test(question)) {
-        missing();
+      const coveredBenefit = benefit.value === "education" || benefit.value === "health-care" || (status.value === "undocumented" && (benefit.value === "cash" || benefit.value === "food" || benefit.value === "housing"));
+      if (level.value !== "federal" || !coveredBenefit) {
+        answer.textContent = "The summary does not cover " + topic + ".";
         return;
       }
-      const pool = summary.filter(sentence => sentence.scope !== "undocumented" || selected.value === "undocumented");
+      if (/\b(how much|how many|percent|percentage|dollar|phone|address|email)\b|\$/i.test(question)) {
+        answer.textContent = lead + "this page does not have that answer.";
+        return;
+      }
+      const pool = summary.filter(sentence => {
+        if (sentence.scope === "undocumented") return status.value === "undocumented" && benefit.value !== "education";
+        if (sentence.scope === "any") return benefit.value === "education" || benefit.value === "health-care";
+        return true;
+      });
       const asked = words(question);
       let best = 0;
       const chosen = [];
@@ -260,20 +314,30 @@
         }
       });
       const broad = /\b(what|about|summary|overview|explain|describe)\b/i.test(question);
-      const program = /\b(snap|tanf|ssi|medicaid|housing|chip|benefit|benefits|eligible|eligibility|program|programs|aid)\b/i.test(question);
-      const universal = chosen.some(sentence => sentence.scope === "any");
-      if (selected.value !== "undocumented" && program && !universal) {
-        uncovered();
-        return;
-      }
       if (!best && !broad) {
-        missing();
+        answer.textContent = lead + "this page does not have that answer.";
         return;
       }
-      const picked = best ? chosen : summary.filter(sentence => sentence.scope === "page");
+      const picked = best ? chosen : pool.filter(sentence => sentence.scope === "page");
       const text = picked.map(sentence => sentence.text).join(" ");
-      answer.append(lead + text.charAt(0).toLowerCase() + text.slice(1) + " ");
-      answer.append(sourceLink());
+      answer.textContent = lead + text.charAt(0).toLowerCase() + text.slice(1);
+    });
+
+    document.querySelector("#show-section").addEventListener("click", () => {
+      const frame = document.querySelector("#sheet");
+      const note = document.querySelector(".scroll-note");
+      const hash = "main-content";
+      note.textContent = "";
+      try {
+        const target = frame.contentDocument.getElementById(hash);
+        target.scrollIntoView({ block: "start" });
+      } catch (error) {
+        try {
+          frame.src = sourceUrl.split("#")[0] + "#" + hash;
+        } catch (hashError) {
+          note.textContent = "The fact sheet site blocks scrolling inside the frame.";
+        }
+      }
     });
   </script>
 </body>
