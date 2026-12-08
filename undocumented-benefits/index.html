@@ -217,6 +217,27 @@
       return count;
     }
 
+    function asksAboutSchool(question) {
+      return /\b(schools?|k-12|k12|k–12|education)\b/i.test(question);
+    }
+
+    function isCutOff(quote) {
+      return /(?:including|include|includes|such as)\s*:?\s*$/i.test(quote.trim());
+    }
+
+    function statesSchoolRule(quote) {
+      return /k[-–]12|public schools?|public education|\bplyler\b|\bplyer\b/i.test(quote);
+    }
+
+    function schoolSpecificity(quote) {
+      const k12 = /k[-–]12/i.test(quote);
+      const publicRule = /public|plyler|plyer/i.test(quote);
+      if (k12 && publicRule) return 3;
+      if (k12 && /undocumented/i.test(quote)) return 2;
+      if (statesSchoolRule(quote)) return 1;
+      return 0;
+    }
+
     const choiceFilters = {
       refugee: { category: "status", label: "refugee", terms: ["refugee", "refugees"] },
       "temporary-protected-status": { category: "status", label: "temporary protected status", terms: ["temporary protected status", "temporary protected", "tps"] },
@@ -288,20 +309,36 @@
 
     function sentencesOf(line) {
       const trimmed = line.trim();
-      if (trimmed.length <= 450) return [trimmed];
-      return trimmed.split(/(?<=[.?!])\s+(?=[A-Z“"])/).map(part => part.trim()).filter(Boolean);
+      const parts = trimmed.split(/(?<=[.?!])\s+(?=[A-Z“"])/).map(part => part.trim()).filter(Boolean);
+      const merged = [];
+      parts.forEach(part => {
+        const previous = merged[merged.length - 1] || "";
+        if (previous && /(?:^|\s)(?:[A-Z]|v|vs|No|Mr|Ms|Mrs|Dr|St|e\.g|i\.e)\.\s*$/.test(previous)) {
+          merged[merged.length - 1] = previous + " " + part;
+          return;
+        }
+        merged.push(part);
+      });
+      return merged.length ? merged : [trimmed];
     }
 
     function quotesIn(sectionText) {
       const quotes = [];
+      let intro = "";
       sectionText.split(/\n/).forEach(line => {
         const trimmed = line.trim();
         if (!trimmed) return;
-        const clean = trimmed.startsWith("- ") ? trimmed.slice(2).trim() : trimmed;
-        const parts = trimmed.startsWith("- ") ? [clean] : sentencesOf(clean);
+        if (trimmed.startsWith("- ")) {
+          const item = trimmed.slice(2).trim();
+          quotes.push(intro && isCutOff(intro) ? intro.replace(/\s+$/, "") + " " + item : item);
+          return;
+        }
+        const parts = sentencesOf(trimmed);
         parts.forEach(part => {
-          if (part) quotes.push(part);
+          if (part && !isCutOff(part)) quotes.push(part);
         });
+        intro = parts[parts.length - 1] || "";
+        if (isCutOff(intro) && parts.length > 1) intro = parts[parts.length - 2] + " " + intro;
       });
       return quotes;
     }
@@ -361,13 +398,19 @@
         eligible.push({ candidate: candidate, quoteHits: quoteHits, sectionHits: sectionHits });
       });
       const mentioningBenefit = benefitFilter ? eligible.filter(item => hasTerm(item.candidate.quote, benefitFilter.terms)) : [];
-      const pool = mentioningBenefit.length ? mentioningBenefit : eligible;
+      let pool = mentioningBenefit.length ? mentioningBenefit : eligible;
+      pool = pool.filter(item => !isCutOff(item.candidate.quote));
+      if (asksAboutSchool(question)) {
+        const ruled = pool.filter(item => statesSchoolRule(item.candidate.quote));
+        if (ruled.length) pool = ruled;
+      }
       pool.forEach(item => {
         const quote = item.candidate.quote;
         const heading = item.candidate.section.indexOf(quote) === 0 && quote.length < 160;
         if (heading && pool.some(other => other !== item && other.candidate.section.indexOf(other.candidate.quote) !== 0)) return;
         const named = selected.filter(filter => hasTerm(quote, filter.terms)).length;
-        const score = item.quoteHits * 12 + item.sectionHits + named * 6 + (quote.length < 320 ? 2 : 0);
+        const specificity = asksAboutSchool(question) ? schoolSpecificity(quote) * 20 : 0;
+        const score = specificity + item.quoteHits * 12 + item.sectionHits + named * 6 + (quote.length < 420 ? 2 : 0);
         if (!best || score > best.score || (score === best.score && quote.length < best.quote.length)) {
           best = { quote: quote, score: score };
         }
