@@ -163,7 +163,7 @@
             </fieldset>
           </details>
           <details class="choice">
-            <summary><span class="summary-label">Level</span><button type="button" class="icon-button" data-clear="level" aria-label="Clear level"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.4 5.4l5.2 5.2M10.6 5.4L5.4 10.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button></summary>
+            <summary><span class="summary-label">Jurisdiction</span><button type="button" class="icon-button" data-clear="level" aria-label="Clear jurisdiction"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.4 5.4l5.2 5.2M10.6 5.4L5.4 10.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button></summary>
             <fieldset>
               <label><input type="radio" name="level" value="federal"> federal</label>
               <label><input type="radio" name="level" value="state"> state</label>
@@ -231,10 +231,10 @@
       education: { category: "benefit type", label: "education", terms: ["school", "schools", "education", "k-12", "k–12", "head start"] },
       "tax-funded": { category: "benefit type", label: "tax-funded", terms: ["tax", "taxes"] },
       "privately-funded": { category: "benefit type", label: "privately funded", terms: ["privately funded", "private fund"] },
-      federal: { category: "level", label: "federal", terms: ["federal", "federally"] },
-      state: { category: "level", label: "state", terms: ["state", "states"] },
-      local: { category: "level", label: "local", terms: ["local", "localities", "locality"] },
-      nonprofit: { category: "level", label: "nonprofit", terms: ["nonprofit", "non-profit"] }
+      federal: { category: "jurisdiction", label: "federal", terms: ["federal", "federally"] },
+      state: { category: "jurisdiction", label: "state", terms: ["state", "states"] },
+      local: { category: "jurisdiction", label: "local", terms: ["local", "localities", "locality"] },
+      nonprofit: { category: "jurisdiction", label: "nonprofit", terms: ["nonprofit", "non-profit"] }
     };
 
     function normalizeSheet(value) {
