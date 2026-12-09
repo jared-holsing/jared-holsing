@@ -566,6 +566,8 @@
     const passageCount = document.querySelector("#passage-count");
     const sheetText = document.querySelector("#sheet-text");
     const locator = document.querySelector("#locator");
+    const embed = document.querySelector("#sheet");
+    const articleUrl = "https://forumtogether.org/article/fact-sheet-immigrants-and-public-benefits-in-2026/";
 
     function renderLines(lines) {
       sheetText.replaceChildren();
@@ -615,6 +617,30 @@
       const housingHit = lines.findIndex(line => /\bhousing\b/i.test(line));
       if (housingHit >= 0) return housingHit;
       return 0;
+    }
+
+    function fragmentPhrase(line) {
+      const body = line.replace(/^- /, "").replace(/\s*\[\d+\]/g, "").replace(/\s+/g, " ").trim();
+      if (body.length <= 80) return body;
+      const words = body.split(" ");
+      let phrase = "";
+      for (let i = 0; i < words.length; i += 1) {
+        const next = phrase ? phrase + " " + words[i] : words[i];
+        if (next.length > 80 && phrase) break;
+        phrase = next;
+      }
+      return phrase.replace(/[,:;]+$/, "");
+    }
+
+    function passageUrl(line) {
+      if (!line) return articleUrl;
+      return articleUrl + "#:~:text=" + encodeURIComponent(fragmentPhrase(line));
+    }
+
+    function showInFrame(index) {
+      const line = currentLines.length ? currentLines[(index + currentLines.length) % currentLines.length] : "";
+      const next = passageUrl(line);
+      if (embed.src !== next) embed.src = next;
     }
 
     function articleChrome(width) {
@@ -673,6 +699,7 @@
         nav.hidden = passageEls.length < 2;
       }
       placeArrow(passageIndex);
+      showInFrame(passageIndex);
     }
 
     function resetAnswer() {
@@ -683,6 +710,7 @@
       sources.hidden = true;
       show.hidden = true;
       clearHighlights();
+      if (embed.src !== articleUrl) embed.src = articleUrl;
     }
 
     document.querySelector("#ask-form").addEventListener("submit", async event => {
@@ -713,6 +741,8 @@
       passageFractions = lineFractions(sheet, currentLines);
       passageIndex = currentLines.length ? startingIndex(currentLines) : 0;
       placeArrow(passageIndex);
+      if (currentLines.length) showInFrame(passageIndex);
+      else if (embed.src !== articleUrl) embed.src = articleUrl;
       show.hidden = currentLines.length === 0;
       found.links.forEach(link => {
         const item = document.createElement("li");
