@@ -25,7 +25,8 @@
     .stage { flex: 1; display: flex; min-height: 0; }
     .frame-col { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
     .sheet-text {
-      flex: 1.15;
+      flex: none;
+      max-height: 36vh;
       overflow: auto;
       margin: 0;
       padding: 0.9rem 1.15rem 1.3rem;
@@ -34,13 +35,14 @@
       font-size: 0.92rem;
       line-height: 1.5;
     }
+    .sheet-text[hidden] { display: none; }
     .sheet-text h2 { font-size: 1.02rem; font-weight: 650; margin: 1rem 0 0.35rem; }
     .sheet-text p { margin: 0.4rem 0; }
     .sheet-text ul { margin: 0.2rem 0 0.55rem; padding-left: 1.2rem; }
     .sheet-text li { margin: 0.22rem 0; }
     .sheet-text .hit { background: #f3dd8a; border-radius: 2px; }
     .sheet-text .hit.current { background: #e2b340; box-shadow: inset 0 0 0 2px #1c1c1a; }
-    iframe { flex: 0 0 34vh; width: 100%; border: 0; min-height: 160px; background: #fff; }
+    iframe { flex: 1 1 auto; width: 100%; border: 0; min-height: 160px; background: #fff; }
     .source { margin: 0; padding: 0.65rem 1rem; font-size: 0.8rem; line-height: 1.4; overflow-wrap: anywhere; }
     .source a, .key-links a { color: #f3eee4; }
     aside {
@@ -82,7 +84,7 @@
     @media (max-width: 720px) {
       .stage { flex-direction: column; }
       .frame-col { min-height: 70vh; }
-      iframe { flex-basis: 28vh; }
+      iframe { flex-basis: auto; min-height: 50vh; }
       aside { width: auto; border-left: 0; border-top: 1px solid rgba(243, 238, 228, 0.28); }
     }
   </style>
@@ -94,7 +96,7 @@
   </header>
   <div class="stage">
     <div class="frame-col">
-      <article id="sheet-text" class="sheet-text" aria-label="Fact sheet text"></article>
+      <article id="sheet-text" class="sheet-text" aria-label="Fact sheet text" hidden></article>
       <iframe id="sheet" src="https://forumtogether.org/article/fact-sheet-immigrants-and-public-benefits-in-2026/" title="Immigrants and public benefits"></iframe>
       <p class="source"><a href="https://forumtogether.org/article/fact-sheet-immigrants-and-public-benefits-in-2026/">https://forumtogether.org/article/fact-sheet-immigrants-and-public-benefits-in-2026/</a></p>
     </div>
@@ -157,6 +159,7 @@
     let sheetRequest = null;
     let passageEls = [];
     let passageIndex = 0;
+    let currentLines = [];
     let askToken = 0;
 
     function loadSheet() {
@@ -197,6 +200,41 @@
 
     function isIneligibilityOpener(quote) {
       return /not eligible for most federal public benefits/i.test(quote) && !statesSchoolRule(quote);
+    }
+
+    const namedStatuses = [
+      { id: "refugee", re: /\brefugees?\b/i, phrase: "refugees" },
+      { id: "tps", re: /\btemporary protected status\b|\btps\b/i, phrase: "people with temporary protected status" },
+      { id: "asylee", re: /\basylees?\b|\basylum\b/i, phrase: "asylees" },
+      { id: "overstay", re: /\b(?:visa\s+)?overstays?\b/i, phrase: "people who overstay a visa" },
+      { id: "lpr", re: /\blawful permanent residents?\b|\bgreen cards?\b|\bgreen card holders?\b/i, phrase: "lawful permanent residents" }
+    ];
+    const weakTopic = new Set("benefits benefit federal federally immigrants immigrant public programs program status eligible eligibility".split(" "));
+
+    function askedNamedStatuses(question) {
+      return namedStatuses.filter(status => status.re.test(question));
+    }
+
+    function topicTerms(question, asked) {
+      let remaining = " " + plain(question) + " ";
+      asked.forEach(status => {
+        remaining = remaining.replace(status.re, " ");
+      });
+      const base = words(remaining).filter(word => !weakTopic.has(word));
+      const extra = [];
+      const normalized = plain(question);
+      senses.forEach(group => {
+        if (group[0] === "federal" || group[0] === "undocumented" || group[0] === "refugee" || group[0] === "asylee") return;
+        const hit = group.some(term => normalized.includes(term) || base.some(word => related(word, term.replace(/[^a-z0-9]+/g, ""))));
+        if (hit) group.forEach(term => extra.push(term));
+      });
+      return base.concat(extra);
+    }
+
+    function joinOxford(items) {
+      if (items.length <= 1) return items[0] || "";
+      if (items.length === 2) return items[0] + " and " + items[1];
+      return items.slice(0, -1).join(", ") + ", and " + items[items.length - 1];
     }
 
     function questionTerms(question) {
@@ -340,6 +378,72 @@
       return chosen.join(" ");
     }
 
+    function firstSentence(quote) {
+      const text = quote.replace(/\s+/g, " ").replace(/\s*\[\d+\]/g, "").trim();
+      const sentences = sentencesOf(text).filter(sentence => sentence.length > 40 && !isCutOff(sentence));
+      const chosen = (sentences[0] || text).trim();
+      return /[.!?]$/.test(chosen) ? chosen : chosen + ".";
+    }
+
+    function statusLead(asked, section, quote) {
+      const present = asked.filter(status => status.re.test(section));
+      if (!present.length || present.every(status => status.re.test(quote))) return "";
+      if (!/qualified immigrants/i.test(section) || !/such as/i.test(section)) return "";
+      return "Qualified immigrants include " + joinOxford(present.map(status => status.phrase)) + ". ";
+    }
+
+    function statusBullets(section, asked) {
+      return section.split("\n").map(line => line.trim()).filter(line => {
+        return line.startsWith("- ") && asked.some(status => status.re.test(line));
+      });
+    }
+
+    function linesForQuote(section, quote, asked) {
+      const covered = linesCoveredBy(section, [quote]);
+      const wanted = new Set(statusBullets(section, asked).concat(covered));
+      return section.split("\n").map(line => line.trim()).filter(line => wanted.has(line));
+    }
+
+    function statusAnswer(text, question, asked) {
+      const terms = topicTerms(question, asked);
+      let best = null;
+      function consider(section, quote, score) {
+        if (!best || score > best.score || (score === best.score && quote.length < best.quote.length)) {
+          best = { section: section, quote: quote, score: score };
+        }
+      }
+      sectionsOf(text).forEach(section => {
+        if (!asked.some(status => status.re.test(section))) return;
+        quotesIn(section).forEach(quote => {
+          if (quote.trim().endsWith("?")) return;
+          if (isIneligibilityOpener(quote)) return;
+          const hits = termHits(quote, terms);
+          if (!hits) return;
+          const direct = /qualified immigrants/i.test(section) && /may qualify|these categories/i.test(quote) ? 18 : 0;
+          const namesStatus = asked.some(status => status.re.test(quote)) ? 4 : 0;
+          consider(section, quote, hits * 12 + direct + namesStatus + (quote.length < 420 ? 1 : 0));
+        });
+      });
+      if (!best) {
+        sectionsOf(text).forEach(section => {
+          if (!asked.some(status => status.re.test(section))) return;
+          quotesIn(section).forEach(quote => {
+            if (quote.trim().endsWith("?") || isIneligibilityOpener(quote) || isCutOff(quote) || quote.length < 80) return;
+            const qualified = /qualified immigrants/i.test(section) && /may qualify|these categories/i.test(quote);
+            consider(section, quote, qualified ? 2 : 1);
+          });
+        });
+      }
+      if (!best) return null;
+      const passages = linesForQuote(best.section, best.quote, asked);
+      const footnote = footnoteFor(text, best.quote);
+      return {
+        summary: (statusLead(asked, best.section, best.quote) + firstSentence(best.quote)).trim(),
+        links: linksFor(best.quote + " " + footnote),
+        passages: passages
+      };
+    }
+
     function sheetLines(text) {
       return text.split("\n").map(line => line.trim()).filter(Boolean);
     }
@@ -374,7 +478,7 @@
       sectionsOf(text).forEach(section => {
         quotesIn(section).forEach(quote => {
           if (quote.trim().endsWith("?")) return;
-          if (asksAboutSchool(question) && isIneligibilityOpener(quote)) return;
+          if (isIneligibilityOpener(quote) && (asksAboutSchool(question) || askedNamedStatuses(question).length)) return;
           const own = termHits(quote, words(question));
           const expanded = termHits(quote, terms);
           if (!own && !expanded) return;
@@ -400,12 +504,18 @@
     }
 
     function answerQuestion(text, question) {
-      const passages = passagesFor(text, question);
-      if (!passages.length) return { summary: "Nothing in the fact sheet matches that question.", links: [], passages: [] };
       if (asksAboutSchool(question) && schoolPassage(text)) {
         const school = schoolPassage(text);
-        return { summary: schoolSummary(), links: linksFor(school.quote + " " + school.footnote), passages: passages };
+        return { summary: schoolSummary(), links: linksFor(school.quote + " " + school.footnote), passages: schoolLines(text) };
       }
+      const asked = askedNamedStatuses(question);
+      if (asked.length) {
+        const found = statusAnswer(text, question, asked);
+        if (found && found.passages.length) return found;
+        return { summary: "Nothing in the fact sheet matches that question.", links: [], passages: [] };
+      }
+      const passages = passagesFor(text, question);
+      if (!passages.length) return { summary: "Nothing in the fact sheet matches that question.", links: [], passages: [] };
       const footnote = footnoteFor(text, passages[0]);
       return { summary: summarize(passages[0]), links: linksFor(passages[0] + " " + footnote), passages: passages };
     }
@@ -418,10 +528,10 @@
     const passageCount = document.querySelector("#passage-count");
     const sheetText = document.querySelector("#sheet-text");
 
-    function renderSheet(text) {
+    function renderLines(lines) {
       sheetText.replaceChildren();
       let list = null;
-      sheetLines(text).forEach(line => {
+      lines.forEach(line => {
         const item = line.startsWith("- ");
         const body = item ? line.slice(2).trim() : line;
         const el = document.createElement(item ? "li" : (isHeading(line) ? "h2" : "p"));
@@ -441,22 +551,23 @@
     }
 
     function clearHighlights() {
-      sheetText.querySelectorAll(".hit").forEach(el => el.classList.remove("hit", "current"));
+      sheetText.replaceChildren();
+      sheetText.hidden = true;
       passageEls = [];
       passageIndex = 0;
+      currentLines = [];
       nav.hidden = true;
       passageCount.textContent = "";
     }
 
-    function elementsFor(lines) {
-      const nodes = [...sheetText.querySelectorAll("[data-plain]")];
-      const found = [];
-      lines.forEach(line => {
-        const needle = plain(line.replace(/^- /, ""));
-        const node = nodes.find(el => el.dataset.plain === needle);
-        if (node && !found.includes(node)) found.push(node);
-      });
-      return found;
+    function revealLines(lines) {
+      if (!lines.length) return;
+      renderLines(lines);
+      sheetText.hidden = false;
+      passageEls = [...sheetText.querySelectorAll("[data-plain]")];
+      const schoolHit = passageEls.findIndex(el => /k[-–]12 schools/i.test(el.dataset.plain));
+      const topical = passageEls.findIndex(el => /\bhousing\b/i.test(el.dataset.plain));
+      focusPassage(schoolHit >= 0 ? schoolHit : (topical >= 0 ? topical : 0));
     }
 
     function focusPassage(index) {
@@ -505,8 +616,8 @@
       if (token !== askToken) return;
       const found = answerQuestion(sheet, question);
       answer.textContent = found.summary;
-      passageEls = elementsFor(found.passages);
-      show.hidden = passageEls.length === 0;
+      currentLines = found.passages;
+      show.hidden = currentLines.length === 0;
       found.links.forEach(link => {
         const item = document.createElement("li");
         const anchor = document.createElement("a");
@@ -520,18 +631,11 @@
       sources.hidden = found.links.length === 0;
     });
 
-    show.addEventListener("click", () => {
-      const schoolHit = passageEls.findIndex(el => /k[-–]12 schools/i.test(el.dataset.plain));
-      focusPassage(schoolHit >= 0 ? schoolHit : 0);
-    });
+    show.addEventListener("click", () => revealLines(currentLines));
 
     document.querySelector("#prev").addEventListener("click", () => focusPassage(passageIndex - 1));
     document.querySelector("#next").addEventListener("click", () => focusPassage(passageIndex + 1));
     document.querySelector("#clear").addEventListener("click", resetAnswer);
-
-    loadSheet().then(renderSheet).catch(() => {
-      sheetText.textContent = "The fact sheet text on this page could not be read.";
-    });
   </script>
 </body>
 </html>
