@@ -26,7 +26,7 @@
     .frame-col { flex: 1; display: flex; flex-direction: column; min-width: 0; }
     iframe { flex: 1; width: 100%; border: 0; min-height: 0; background: #fff; }
     .source { margin: 0; padding: 0.65rem 1rem; font-size: 0.8rem; line-height: 1.4; overflow-wrap: anywhere; }
-    .source a, .find-out a { color: #f3eee4; }
+    .source a, .key-links a { color: #f3eee4; }
     aside {
       width: 18.5rem;
       flex: none;
@@ -35,10 +35,8 @@
       padding: 0.9rem 1rem 1.1rem;
       border-left: 1px solid rgba(243, 238, 228, 0.28);
     }
-    .note { margin: 0 0 0.65rem; font-size: 0.78rem; line-height: 1.4; }
-    aside form { margin: 0 0 0.7rem; }
+    aside form { margin: 0; }
     aside label { display: block; margin-bottom: 0.35rem; font-size: 0.82rem; }
-    aside input[type="search"],
     aside input[type="text"] {
       width: 100%;
       box-sizing: border-box;
@@ -48,57 +46,7 @@
       padding: 0.45rem 0.55rem;
       font: inherit;
     }
-    .choice { margin: 0 0 0.4rem; border: 1px solid rgba(243, 238, 228, 0.28); }
-    .choices-bar { display: flex; justify-content: flex-end; margin: 0 0 0.35rem; }
-    .choice summary {
-      display: flex;
-      align-items: center;
-      gap: 0.35rem;
-      cursor: pointer;
-      padding: 0.4rem 0.65rem;
-      font-size: 0.82rem;
-      list-style: none;
-    }
-    .choice summary::-webkit-details-marker { display: none; }
-    .summary-label { display: inline-flex; align-items: center; }
-    .summary-label::after {
-      content: "";
-      display: inline-block;
-      margin-left: 0.45rem;
-      border: 4px solid transparent;
-      border-top-color: #f3eee4;
-      vertical-align: 2px;
-    }
-    .choice[open] .summary-label::after {
-      border-top-color: transparent;
-      border-bottom-color: #f3eee4;
-      vertical-align: 5px;
-    }
-    .icon-button {
-      margin: 0 0 0 auto;
-      width: 1.35rem;
-      height: 1.35rem;
-      padding: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: transparent;
-      color: #f3eee4;
-      border: 0;
-      cursor: pointer;
-    }
-    .icon-button svg { width: 0.95rem; height: 0.95rem; display: block; }
-    .choice fieldset { margin: 0; padding: 0.15rem 0.7rem 0.45rem; border: 0; }
-    .choice label {
-      display: flex;
-      align-items: center;
-      gap: 0.45rem;
-      margin: 0.12rem 0;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-    .choice input { width: auto; margin: 0; accent-color: #f3eee4; }
-    aside button:not(.icon-button) {
+    aside button {
       margin-top: 0.45rem;
       background: #f3eee4;
       color: #1c1c1a;
@@ -107,7 +55,9 @@
       font: inherit;
       cursor: pointer;
     }
-    .find-out, .answer, .scroll-note { margin: 0.55rem 0 0; font-size: 0.8rem; line-height: 1.45; }
+    .answer, .scroll-note { margin: 0.7rem 0 0; font-size: 0.8rem; line-height: 1.45; }
+    .key-links { margin: 0.7rem 0 0; padding-left: 1.1rem; font-size: 0.8rem; line-height: 1.45; }
+    .key-links li { margin: 0.25rem 0; }
     @media (max-width: 720px) {
       .stage { flex-direction: column; }
       .frame-col { min-height: 55vh; }
@@ -126,82 +76,74 @@
       <p class="source"><a href="https://forumtogether.org/article/fact-sheet-immigrants-and-public-benefits-in-2026/">https://forumtogether.org/article/fact-sheet-immigrants-and-public-benefits-in-2026/</a></p>
     </div>
     <aside>
-      <p class="note">Find and answers search the full fact sheet text on this page, not the article frame.</p>
-      <form id="find-form">
-        <label for="find">Find in page</label>
-        <input id="find" type="search" autocomplete="off">
-        <p class="find-out" aria-live="polite"></p>
-      </form>
       <form id="ask-form">
-        <div class="choices">
-          <div class="choices-bar">
-            <button type="button" class="icon-button" data-clear="all" aria-label="Clear all">
-              <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.4 5.4l5.2 5.2M10.6 5.4L5.4 10.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-            </button>
-          </div>
-          <details class="choice">
-            <summary><span class="summary-label">Status</span><button type="button" class="icon-button" data-clear="status" aria-label="Clear status"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.4 5.4l5.2 5.2M10.6 5.4L5.4 10.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button></summary>
-            <fieldset>
-              <label><input type="radio" name="status" value="refugee"> refugee</label>
-              <label><input type="radio" name="status" value="temporary-protected-status"> temporary protected status</label>
-              <label><input type="radio" name="status" value="undocumented"> undocumented</label>
-              <label><input type="radio" name="status" value="visa-overstay"> visa overstay</label>
-              <label><input type="radio" name="status" value="lawful-permanent-resident"> lawful permanent resident</label>
-              <label><input type="radio" name="status" value="asylee"> asylee</label>
-            </fieldset>
-          </details>
-          <details class="choice">
-            <summary><span class="summary-label">Benefit type</span><button type="button" class="icon-button" data-clear="benefit" aria-label="Clear benefit type"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.4 5.4l5.2 5.2M10.6 5.4L5.4 10.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button></summary>
-            <fieldset>
-              <label><input type="radio" name="benefit" value="cash"> cash</label>
-              <label><input type="radio" name="benefit" value="food"> food</label>
-              <label><input type="radio" name="benefit" value="health-care"> health care</label>
-              <label><input type="radio" name="benefit" value="housing"> housing</label>
-              <label><input type="radio" name="benefit" value="education"> education</label>
-              <label><input type="radio" name="benefit" value="tax-funded"> tax-funded</label>
-              <label><input type="radio" name="benefit" value="privately-funded"> privately funded</label>
-            </fieldset>
-          </details>
-          <details class="choice">
-            <summary><span class="summary-label">Jurisdiction</span><button type="button" class="icon-button" data-clear="level" aria-label="Clear jurisdiction"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M5.4 5.4l5.2 5.2M10.6 5.4L5.4 10.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button></summary>
-            <fieldset>
-              <label><input type="radio" name="level" value="federal"> federal</label>
-              <label><input type="radio" name="level" value="state"> state</label>
-              <label><input type="radio" name="level" value="local"> local</label>
-              <label><input type="radio" name="level" value="nonprofit"> nonprofit</label>
-            </fieldset>
-          </details>
-        </div>
         <label for="question">Question</label>
         <input id="question" type="text" autocomplete="off">
         <button type="submit">Answer</button>
         <p class="answer" aria-live="polite"></p>
-        <button type="button" id="show-section">Show this section</button>
+        <button type="button" id="show-section" hidden>Show this passage</button>
         <p class="scroll-note" aria-live="polite"></p>
+        <ul class="key-links" hidden></ul>
       </form>
     </aside>
   </div>
   <script>
     const sourceUrl = "https://forumtogether.org/article/fact-sheet-immigrants-and-public-benefits-in-2026/";
-    const stop = new Set("a an the of and or to for in on is are was be this that with from by at as it its if how what who when where why do does did can about into than then not no yes page tell me please just your you they their our status".split(" "));
-    let sheetText = "";
+    const stop = new Set("a an the of and or to for in on is are was be this that with from by at as it its if how what who when where why do does did can about into than then not no yes page tell me please just your you they their our".split(" "));
+    const senses = [
+      ["school", "schools", "education", "k-12", "k12", "public school", "public education"],
+      ["food", "snap", "nutrition", "wic"],
+      ["cash", "tanf", "ssi", "cash assistance"],
+      ["health", "healthcare", "medicaid", "chip", "medical"],
+      ["housing", "hud", "section 8"],
+      ["tax", "taxes", "tax credit", "ctc", "eitc"],
+      ["refugee", "refugees"],
+      ["asylee", "asylees", "asylum"],
+      ["undocumented"],
+      ["federal", "federally"]
+    ];
+    const citations = [
+      { label: "Personal Responsibility and Work Opportunity Reconciliation Act of 1996 (PRWORA)", url: "https://www.congress.gov/bill/104th-congress/house-bill/3734/text", needle: "personal responsibility and work opportunity reconciliation act" },
+      { label: "Supplemental Nutrition Assistance Program (SNAP)", url: "https://www.fns.usda.gov/snap/supplemental-nutrition-assistance-program", needle: "supplemental nutrition assistance program" },
+      { label: "TANF", url: "https://acf.gov/ofa/programs/temporary-assistance-needy-families-tanf", needle: "temporary assistance for needy families" },
+      { label: "SSI", url: "https://www.ssa.gov/ssi", needle: "supplemental security income" },
+      { label: "CHIP", url: "https://www.healthcare.gov/medicaid-chip/childrens-health-insurance-program/", needle: "children's health insurance program" },
+      { label: "Medicaid", url: "https://www.hhs.gov/answers/medicare-and-medicaid/what-is-the-difference-between-medicare-medicaid/index.html", needle: "medicaid" },
+      { label: "HUD Public Housing", url: "https://www.hud.gov/helping-americans/public-housing", needle: "hud public housing" },
+      { label: "Section 8 vouchers", url: "https://www.hud.gov/helping-americans/housing-choice-vouchers-tenants", needle: "section 8" },
+      { label: "Social Security benefits", url: "https://www.ssa.gov/benefits", needle: "social security benefits" },
+      { label: "Head Start", url: "https://headstart.gov/", needle: "head start" },
+      { label: "Title X", url: "https://opa.hhs.gov/grant-programs/title-x-service-grants", needle: "title x" },
+      { label: "K–12 schools", url: "https://www.ed.gov/sites/ed/files/policy/rights/guid/unaccompanied-children.pdf", needle: "k–12 schools" },
+      { label: "Plyer v. Doe", url: "https://supreme.justia.com/cases/federal/us/457/202/", needle: "plyer v. doe" },
+      { label: "Disaster relief", url: "https://www.usa.gov/disaster-financial-help", needle: "disaster relief" },
+      { label: "8 U.S.C. § 1641", url: "https://www.law.cornell.edu/uscode/text/8/1641", needle: "8 u.s.c. § 1641" },
+      { label: "8 U.S.C. § 1613", url: "https://www.law.cornell.edu/uscode/text/8/1613", needle: "8 u.s.c. § 1613" },
+      { label: "Nonimmigrant visas", url: "https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/all-visa-categories.html", needle: "nonimmigrant visas" },
+      { label: "H.R. 1", url: "https://www.congress.gov/bill/119th-congress/house-bill/1/text", needle: "one big beautiful bill act" },
+      { label: "Child Tax Credit", url: "https://www.irs.gov/credits-deductions/individuals/child-tax-credit", needle: "child tax credit" },
+      { label: "Earned Income Tax Credit", url: "https://www.irs.gov/credits-deductions/individuals/earned-income-tax-credit-eitc", needle: "earned income tax credit" },
+      { label: "New York v. U.S. Department of Justice", url: "https://www.courtlistener.com/docket/70869382/state-of-new-york-v-us-department-of-justice/", needle: "new york v. u.s. department of justice" }
+    ];
     let sheetRequest = null;
+    let sectionHash = "main-content";
 
     function loadSheet() {
       if (!sheetRequest) {
         sheetRequest = fetch("fact-sheet.txt").then(response => {
           if (!response.ok) throw new Error("missing");
           return response.text();
-        }).then(text => {
-          sheetText = text;
-          return text;
         });
       }
       return sheetRequest;
     }
 
+    function plain(value) {
+      return value.toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim();
+    }
+
     function words(value) {
-      return value.toLowerCase().replace(/[^a-z0-9]+/g, " ").split(" ").filter(word => word.length > 2 && !stop.has(word));
+      return plain(value).replace(/[^a-z0-9]+/g, " ").split(" ").filter(word => word.length > 2 && !stop.has(word));
     }
 
     function related(left, right) {
@@ -210,15 +152,8 @@
       return left.startsWith(right) || right.startsWith(left);
     }
 
-    function questionHits(passage, question) {
-      const passageWords = words(passage);
-      let count = words(question).reduce((total, word) => total + (passageWords.some(item => related(item, word)) ? 1 : 0), 0);
-      if (/\b(k-12|k12|k–12)\b/i.test(question) && /k[-–]12/i.test(passage)) count += 2;
-      return count;
-    }
-
     function asksAboutSchool(question) {
-      return /\b(schools?|k-12|k12|k–12|education)\b/i.test(question);
+      return /\b(schools?|k-12|k12|k–12|education|plyler|plyer|public school)\b/i.test(question);
     }
 
     function isCutOff(quote) {
@@ -229,82 +164,36 @@
       return /k[-–]12|public schools?|public education|\bplyler\b|\bplyer\b/i.test(quote);
     }
 
-    function schoolSpecificity(quote) {
-      const k12 = /k[-–]12/i.test(quote);
-      const publicRule = /public|plyler|plyer/i.test(quote);
-      if (k12 && publicRule) return 3;
-      if (k12 && /undocumented/i.test(quote)) return 2;
-      if (statesSchoolRule(quote)) return 1;
-      return 0;
+    function isIneligibilityOpener(quote) {
+      return /not eligible for most federal public benefits/i.test(quote) && !statesSchoolRule(quote);
     }
 
-    const choiceFilters = {
-      refugee: { category: "status", label: "refugee", terms: ["refugee", "refugees"] },
-      "temporary-protected-status": { category: "status", label: "temporary protected status", terms: ["temporary protected status", "temporary protected", "tps"] },
-      undocumented: { category: "status", label: "undocumented", terms: ["undocumented"] },
-      "visa-overstay": { category: "status", label: "visa overstay", terms: ["visa overstay", "overstay"] },
-      "lawful-permanent-resident": { category: "status", label: "lawful permanent resident", terms: ["lawful permanent", "green card"] },
-      asylee: { category: "status", label: "asylee", terms: ["asylee", "asylees", "asylum"] },
-      cash: { category: "benefit type", label: "cash", terms: ["tanf", "ssi", "cash assistance", "cash"] },
-      food: { category: "benefit type", label: "food", terms: ["snap", "nutrition", "food", "wic"] },
-      "health-care": { category: "benefit type", label: "health care", terms: ["medicaid", "chip", "medical", "health"] },
-      housing: { category: "benefit type", label: "housing", terms: ["housing", "hud", "section 8"] },
-      education: { category: "benefit type", label: "education", terms: ["school", "schools", "education", "k-12", "k–12", "head start"] },
-      "tax-funded": { category: "benefit type", label: "tax-funded", terms: ["tax", "taxes"] },
-      "privately-funded": { category: "benefit type", label: "privately funded", terms: ["privately funded", "private fund"] },
-      federal: { category: "jurisdiction", label: "federal", terms: ["federal", "federally"] },
-      state: { category: "jurisdiction", label: "state", terms: ["state", "states"] },
-      local: { category: "jurisdiction", label: "local", terms: ["local", "localities", "locality"] },
-      nonprofit: { category: "jurisdiction", label: "nonprofit", terms: ["nonprofit", "non-profit"] }
-    };
-
-    function normalizeSheet(value) {
-      return value.toLowerCase().replace(/united states/g, " ").replace(/u\.s\./g, " ");
-    }
-
-    function hasTerm(value, terms) {
-      const masked = normalizeSheet(value);
-      return terms.some(term => {
-        const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        return new RegExp("(?:^|[^a-z0-9])" + escaped + "(?:$|[^a-z0-9])", "i").test(masked);
+    function questionTerms(question) {
+      const base = words(question);
+      const extra = [];
+      const normalized = plain(question);
+      senses.forEach(group => {
+        const hit = group.some(term => normalized.includes(term) || base.some(word => related(word, term.replace(/[^a-z0-9]+/g, ""))));
+        if (hit) group.forEach(term => extra.push(term));
       });
+      return base.concat(extra);
     }
 
-    function isHeading(line) {
-      const trimmed = line.trim();
-      if (!trimmed || trimmed.startsWith("- ") || trimmed.startsWith("[")) return false;
-      if (trimmed.endsWith("?")) return true;
-      return trimmed.length < 60 && !/[.!;]$/.test(trimmed);
-    }
-
-    function sectionsOf(text) {
-      const sections = [];
-      let heading = "";
-      let lines = [];
-      function push() {
-        if (!heading && !lines.length) return;
-        sections.push({ heading: heading, text: [heading].concat(lines).filter(Boolean).join("\n") });
-      }
-      text.split(/\n/).forEach(line => {
-        const trimmed = line.trim();
-        if (!trimmed || trimmed === "-") return;
-        if (/^\[\d+\]/.test(trimmed)) {
-          push();
-          heading = "";
-          lines = [];
-          sections.push({ heading: "", text: trimmed });
-          return;
+    function termHits(passage, terms) {
+      const passageWords = words(passage);
+      const seen = new Set();
+      let count = 0;
+      terms.forEach(term => {
+        const key = term.replace(/[^a-z0-9]+/g, "");
+        if (!key || seen.has(key)) return;
+        const parts = term.split(/[^a-z0-9]+/).filter(Boolean);
+        const matched = parts.every(part => passageWords.some(item => related(item, part) || item === part));
+        if (matched || plain(passage).includes(plain(term))) {
+          seen.add(key);
+          count += 1;
         }
-        if (isHeading(trimmed)) {
-          push();
-          heading = trimmed;
-          lines = [];
-          return;
-        }
-        lines.push(trimmed);
       });
-      push();
-      return sections;
+      return count;
     }
 
     function sentencesOf(line) {
@@ -325,7 +214,7 @@
     function quotesIn(sectionText) {
       const quotes = [];
       let intro = "";
-      sectionText.split(/\n/).forEach(line => {
+      sectionText.split("\n").forEach(line => {
         const trimmed = line.trim();
         if (!trimmed) return;
         if (trimmed.startsWith("- ")) {
@@ -343,14 +232,86 @@
       return quotes;
     }
 
-    function joinList(items) {
-      if (items.length <= 1) return items[0] || "";
-      if (items.length === 2) return items[0] + " and " + items[1];
-      return items.slice(0, -1).join(", ") + ", and " + items[items.length - 1];
+    function isHeading(line) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith("- ") || trimmed.startsWith("[")) return false;
+      if (trimmed.endsWith("?")) return true;
+      return trimmed.length < 60 && !/[.!;]$/.test(trimmed);
     }
 
-    function hashForQuote(quote) {
+    function sectionsOf(text) {
+      const sections = [];
+      let heading = "";
+      let lines = [];
+      function push() {
+        if (!heading && !lines.length) return;
+        sections.push([heading].concat(lines).filter(Boolean).join("\n"));
+      }
+      text.split("\n").forEach(line => {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed === "-") return;
+        if (/^\[\d+\]/.test(trimmed)) {
+          push();
+          heading = "";
+          lines = [];
+          sections.push(trimmed);
+          return;
+        }
+        if (isHeading(trimmed)) {
+          push();
+          heading = trimmed;
+          lines = [];
+          return;
+        }
+        lines.push(trimmed);
+      });
+      push();
+      return sections;
+    }
+
+    function footnoteFor(text, quote) {
       const marker = quote.match(/\[(\d)\]/);
+      if (!marker) return "";
+      const line = text.split("\n").find(item => item.trim().startsWith("[" + marker[1] + "]"));
+      return line ? line.trim() : "";
+    }
+
+    function hasNeedle(blob, needle) {
+      const escaped = plain(needle).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      return new RegExp("(?:^|[^a-z0-9])" + escaped + "(?:$|[^a-z0-9])", "i").test(plain(blob));
+    }
+
+    function linksFor(blob) {
+      return citations.filter(item => hasNeedle(blob, item.needle)).slice(0, 4);
+    }
+
+    function schoolSummary() {
+      return "Access to public K–12 schools remains available regardless of immigration status. Under the Supreme Court’s ruling in Plyer v. Doe, states and localities cannot deny children access to K–12 public education on the basis of citizenship, nationality, or immigration status.";
+    }
+
+    function schoolPassage(text) {
+      const lines = text.split("\n").map(line => line.trim()).filter(Boolean);
+      const lead = lines.find(line => /remain generally available regardless of immigration status/i.test(line));
+      const item = lines.find(line => /access to public k[-–]12 schools/i.test(line));
+      const note = lines.find(line => /^\[3\]/.test(line)) || "";
+      if (!lead || !item) return null;
+      return { quote: lead.replace(/\s+$/, "") + " " + item.replace(/^- /, ""), footnote: note };
+    }
+
+    function summarize(quote) {
+      let text = quote.replace(/\s+/g, " ").replace(/^Generally, no\.\s+/i, "").replace(/including:\s+/gi, "including ").trim();
+      text = text.replace(/\s*\[\d+\]/g, "");
+      const sentences = sentencesOf(text).filter(sentence => sentence.length > 40 && !isCutOff(sentence));
+      const chosen = (sentences.length ? sentences : [text]).slice(0, 2).map(sentence => {
+        const cleaned = sentence.trim();
+        return /[.!?]$/.test(cleaned) ? cleaned : cleaned + ".";
+      });
+      return chosen.join(" ");
+    }
+
+    function hashFor(quote) {
+      const marker = quote.match(/\[(\d)\]/);
+      if (/access to public k[-–]12 schools/i.test(quote)) return ":~:text=" + encodeURIComponent("Access to public K–12 schools");
       if (marker) return "_ftn" + marker[1];
       const piece = quote.replace(/\s+/g, " ").trim();
       const clipped = piece.length > 80 ? piece.slice(0, 80).replace(/\s+\S*$/, "") : piece;
@@ -358,127 +319,49 @@
       return ":~:text=" + encodeURIComponent(clipped);
     }
 
-    function searchSheet(text, question, status, benefit, level) {
-      const selected = [status, benefit, level].filter(Boolean).map(key => choiceFilters[key]).filter(Boolean);
-      const candidates = [];
-      sectionsOf(text).forEach(section => {
-        quotesIn(section.text).forEach(quote => {
-          candidates.push({ quote: quote, section: section.text });
-        });
-      });
-      const missing = selected.filter(filter => {
-        const remainder = filter.terms.concat(filter.label).reduce((value, term) => {
-          const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-          return value.replace(new RegExp(escaped, "gi"), " ");
-        }, question);
-        const topical = words(remainder);
-        return !candidates.some(candidate => {
-          const inFilter = hasTerm(candidate.quote, filter.terms) || hasTerm(candidate.section, filter.terms);
-          if (!inFilter) return false;
-          if (!topical.length) return true;
-          return questionHits(candidate.quote, remainder) > 0 || questionHits(candidate.section, remainder) > 0;
-        });
-      });
-      if (missing.length) {
-        const categories = missing.map(filter => filter.category);
-        return {
-          message: joinList(categories).charAt(0).toUpperCase() + joinList(categories).slice(1) + " had no matching passage: " + joinList(missing.map(filter => filter.label)) + ".",
-          hash: "main-content"
-        };
-      }
-      let best = null;
-      const asked = words(question).length > 0;
-      const benefitFilter = selected.find(filter => filter.category === "benefit type");
-      const eligible = [];
-      candidates.forEach(candidate => {
-        if (!selected.every(filter => hasTerm(candidate.quote, filter.terms) || hasTerm(candidate.section, filter.terms))) return;
-        const quoteHits = questionHits(candidate.quote, question);
-        const sectionHits = questionHits(candidate.section, question);
-        if (asked && !quoteHits && !sectionHits) return;
-        eligible.push({ candidate: candidate, quoteHits: quoteHits, sectionHits: sectionHits });
-      });
-      const mentioningBenefit = benefitFilter ? eligible.filter(item => hasTerm(item.candidate.quote, benefitFilter.terms)) : [];
-      let pool = mentioningBenefit.length ? mentioningBenefit : eligible;
-      pool = pool.filter(item => !isCutOff(item.candidate.quote));
+    function answerQuestion(text, question) {
       if (asksAboutSchool(question)) {
-        const ruled = pool.filter(item => statesSchoolRule(item.candidate.quote));
-        if (ruled.length) pool = ruled;
-      }
-      pool.forEach(item => {
-        const quote = item.candidate.quote;
-        const heading = item.candidate.section.indexOf(quote) === 0 && quote.length < 160;
-        if (heading && pool.some(other => other !== item && other.candidate.section.indexOf(other.candidate.quote) !== 0)) return;
-        const named = selected.filter(filter => hasTerm(quote, filter.terms)).length;
-        const specificity = asksAboutSchool(question) ? schoolSpecificity(quote) * 20 : 0;
-        const score = specificity + item.quoteHits * 12 + item.sectionHits + named * 6 + (quote.length < 420 ? 2 : 0);
-        if (!best || score > best.score || (score === best.score && quote.length < best.quote.length)) {
-          best = { quote: quote, score: score };
+        const school = schoolPassage(text);
+        if (school) {
+          const blob = school.quote + " " + school.footnote;
+          return { summary: schoolSummary(), hash: hashFor(school.quote), links: linksFor(blob) };
         }
-      });
-      if (!best) {
-        const names = joinList(selected.map(filter => filter.label));
-        return {
-          message: names ? "No passage matches " + names + " together." : "Nothing in the fact sheet matches that question.",
-          hash: "main-content"
-        };
       }
-      const quote = "\u201c" + best.quote + "\u201d";
-      const names = joinList(selected.map(filter => filter.label));
-      return {
-        message: names ? "For " + names + ": " + quote : quote,
-        hash: hashForQuote(best.quote)
-      };
+      const terms = questionTerms(question);
+      let best = null;
+      sectionsOf(text).forEach(section => {
+        quotesIn(section).forEach(quote => {
+          if (quote.trim().endsWith("?")) return;
+          if (asksAboutSchool(question) && isIneligibilityOpener(quote)) return;
+          const own = termHits(quote, words(question));
+          const expanded = termHits(quote, terms);
+          if (!own && !expanded) return;
+          const specificity = asksAboutSchool(question) && statesSchoolRule(quote) ? 40 : 0;
+          const score = specificity + own * 12 + Math.max(0, expanded - own) * 3 + (quote.length < 420 ? 1 : 0);
+          if (!best || score > best.score || (score === best.score && quote.length < best.quote.length)) best = { quote: quote, score: score };
+        });
+      });
+      if (!best) return { summary: "Nothing in the fact sheet matches that question.", hash: "", links: [] };
+      const footnote = footnoteFor(text, best.quote);
+      return { summary: summarize(best.quote), hash: hashFor(best.quote), links: linksFor(best.quote + " " + footnote) };
     }
 
-    const findOut = document.querySelector(".find-out");
-    let findToken = 0;
-    document.querySelector("#find").addEventListener("input", async event => {
-      const token = ++findToken;
-      findOut.replaceChildren();
-      const query = event.target.value.trim();
-      if (!query) return;
-      let sheet = "";
-      try {
-        sheet = await loadSheet();
-      } catch (error) {
-        if (token !== findToken) return;
-        findOut.textContent = "The fact sheet text on this page could not be read.";
-        return;
-      }
-      if (token !== findToken) return;
-      const needle = query.toLowerCase();
-      const hits = [];
-      sectionsOf(sheet).forEach(section => {
-        quotesIn(section.text).forEach(quote => {
-          if (quote.toLowerCase().includes(needle)) hits.push(quote);
-        });
-      });
-      if (!hits.length) {
-        findOut.textContent = "No matches in the fact sheet text.";
-        return;
-      }
-      findOut.textContent = hits.length === 1 ? "1 match in the fact sheet." : hits.length + " matches in the fact sheet.";
-      hits.slice(0, 4).forEach(quote => {
-        const line = document.createElement("span");
-        line.textContent = " \u201c" + quote + "\u201d";
-        findOut.append(line);
-      });
-    });
-    document.querySelector("#find-form").addEventListener("submit", event => event.preventDefault());
-
-    let sectionHash = "main-content";
+    const answer = document.querySelector(".answer");
+    const show = document.querySelector("#show-section");
+    const note = document.querySelector(".scroll-note");
+    const sources = document.querySelector(".key-links");
 
     document.querySelector("#ask-form").addEventListener("submit", async event => {
       event.preventDefault();
-      const answer = document.querySelector(".answer");
       const question = document.querySelector("#question").value.trim();
-      const status = document.querySelector("input[name='status']:checked");
-      const benefit = document.querySelector("input[name='benefit']:checked");
-      const level = document.querySelector("input[name='level']:checked");
       answer.replaceChildren();
+      note.textContent = "";
+      sources.replaceChildren();
+      sources.hidden = true;
+      show.hidden = true;
+      sectionHash = "main-content";
       if (!question) {
         answer.textContent = "Type a question about this page.";
-        sectionHash = "main-content";
         return;
       }
       let sheet = "";
@@ -486,28 +369,27 @@
         sheet = await loadSheet();
       } catch (error) {
         answer.textContent = "The fact sheet text on this page could not be read.";
-        sectionHash = "main-content";
         return;
       }
-      const found = searchSheet(sheet, question, status && status.value, benefit && benefit.value, level && level.value);
-      sectionHash = found.hash;
-      answer.textContent = found.message;
-    });
-
-    document.querySelectorAll("[data-clear]").forEach(button => {
-      button.addEventListener("mousedown", event => event.stopPropagation());
-      button.addEventListener("click", event => {
-        event.preventDefault();
-        event.stopPropagation();
-        const which = button.getAttribute("data-clear");
-        const selector = which === "all" ? ".choices input[type=radio]" : "input[name='" + which + "']";
-        document.querySelectorAll(selector).forEach(input => { input.checked = false; });
+      const found = answerQuestion(sheet, question);
+      answer.textContent = found.summary;
+      sectionHash = found.hash || "main-content";
+      show.hidden = !found.hash;
+      found.links.forEach(link => {
+        const item = document.createElement("li");
+        const anchor = document.createElement("a");
+        anchor.href = link.url;
+        anchor.target = "_blank";
+        anchor.rel = "noopener noreferrer";
+        anchor.textContent = link.label;
+        item.append(anchor);
+        sources.append(item);
       });
+      sources.hidden = found.links.length === 0;
     });
 
-    document.querySelector("#show-section").addEventListener("click", () => {
+    show.addEventListener("click", () => {
       const frame = document.querySelector("#sheet");
-      const note = document.querySelector(".scroll-note");
       const hash = sectionHash || "main-content";
       note.textContent = "";
       try {
@@ -523,7 +405,7 @@
           return;
         }
       } catch (error) {
-        // The fact sheet is on another site, so the frame cannot be scrolled from this page.
+        // The fact sheet is on another site, so the frame cannot be read from this page.
       }
       try {
         frame.src = sourceUrl.split("#")[0] + "#" + hash;
