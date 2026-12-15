@@ -112,7 +112,17 @@
 </head>
 <body>
   <header class="site-header">
-    <a class="home" href="/">Jared Holsing</a>
+    <a class="home" href="/" aria-label="Home">
+      <svg class="home-icon" viewBox="0 0 48 44" aria-hidden="true">
+        <defs>
+          <clipPath id="home-room">
+            <path d="M24 8.2 9.2 20.6V40.2h29.6V20.6Z"/>
+          </clipPath>
+        </defs>
+        <image href="/favicon.jpg" x="7" y="10" width="34" height="32" clip-path="url(#home-room)" preserveAspectRatio="xMidYMid meet"/>
+        <path d="M24 2.4 3.4 19.8h5.6V41.6h30V19.8h5.6Z" fill="none" stroke="#f3eee4" stroke-width="1.7" stroke-linejoin="round"/>
+      </svg>
+    </a>
     <nav aria-label="Projects">
       <a href="/undocumented-benefits/" aria-current="page">Immigrants and public benefits</a>
       <a href="/housing/">Housing</a>

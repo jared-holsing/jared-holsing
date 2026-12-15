@@ -15,9 +15,20 @@
 }
 .site-header a { color: #f3eee4; text-decoration: none; }
 .site-header .home {
-  font-size: 1.05rem;
-  font-weight: 650;
-  letter-spacing: 0.01em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.55rem;
+  height: 2.35rem;
+  padding: 0;
+  line-height: 0;
+}
+.site-header .home:hover,
+.site-header .home:focus-visible { background: #2a2a27; }
+.site-header .home-icon {
+  display: block;
+  width: 2.05rem;
+  height: auto;
 }
 .site-header nav {
   display: flex;
