@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NoVA Basketball Recruitment</title>
+  <link rel="icon" href="/favicon.jpg">
+  <link rel="stylesheet" href="/site.css">
+  <style>
+    html, body { margin: 0; background: #f3eee4; color: #1c1c1a; }
+    body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+    main { max-width: 1100px; margin: 0 auto; padding: 1.4rem 1.15rem 3rem; }
+    h1 { font-size: 1.7rem; font-weight: 650; letter-spacing: -0.02em; margin: 0.2rem 0 0.45rem; }
+    .lede { margin: 0; max-width: 42rem; font-size: 1.02rem; line-height: 1.45; }
+    .view-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.15rem 0.15rem;
+      margin: 1.15rem 0 0.4rem;
+    }
+    .view-tabs button {
+      font: inherit;
+      font-size: 1.05rem;
+      color: #1c1c1a;
+      background: transparent;
+      border: 0;
+      padding: 0.4rem 0.7rem;
+      cursor: pointer;
+    }
+    .view-tabs button[aria-selected="true"] {
+      font-weight: 650;
+      box-shadow: inset 0 -2px 0 #1c1c1a;
+    }
+    .view-tabs button:hover,
+    .view-tabs button:focus-visible { background: rgba(28, 28, 26, 0.06); }
+    .view-tabs .sep { color: rgba(28, 28, 26, 0.4); user-select: none; }
+    .panel[hidden] { display: none; }
+    .scope { margin: 0.8rem 0 0; max-width: 46rem; color: #3a3a36; font-size: 0.95rem; line-height: 1.45; }
+    .rec-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.15rem 1.4rem;
+      align-items: flex-start;
+      margin: 1.1rem 0 0.4rem;
+    }
+    .rec-filter-group { display: flex; flex-direction: column; gap: 0.45rem; min-width: 11rem; }
+    .rec-filter-head { display: flex; align-items: baseline; justify-content: space-between; gap: 0.6rem; }
+    .rec-filter-group h2 {
+      margin: 0;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 650;
+    }
+    .mini-toggle, .reset-filters {
+      font: inherit;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      color: #1c1c1a;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 0.18em;
+    }
+    .reset-filters { align-self: flex-end; margin-left: auto; font-size: 0.92rem; font-weight: 650; }
+    .mini-toggle { font-size: 0.78rem; font-weight: 650; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    button.chip {
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      border: 1px solid rgba(28, 28, 26, 0.28);
+      background: transparent;
+      color: #1c1c1a;
+      border-radius: 999px;
+      padding: 0.28rem 0.7rem;
+      cursor: pointer;
+    }
+    button.chip.active { background: #1c1c1a; border-color: #1c1c1a; color: #f3eee4; }
+    button.chip.active[data-div="D1"] { background: #D85A30; border-color: #D85A30; }
+    button.chip.active[data-div="D2"] { background: #0C447C; border-color: #0C447C; }
+    button.chip.active[data-div="D3"] { background: #2E7D46; border-color: #2E7D46; }
+    button.chip.active[data-div="Other"] { background: #7B4FA8; border-color: #7B4FA8; }
+    button.chip:focus-visible, .mini-toggle:focus-visible, .reset-filters:focus-visible, .view-tabs button:focus-visible {
+      outline: 2px solid #1c1c1a;
+      outline-offset: 2px;
+    }
+    .rec-search {
+      font: inherit;
+      font-size: 0.92rem;
+      color: #1c1c1a;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid rgba(28, 28, 26, 0.45);
+      padding: 0.35rem 0;
+      width: 14rem;
+      max-width: 100%;
+    }
+    .rec-search:focus-visible { outline: 2px solid #1c1c1a; outline-offset: 3px; }
+    .height-slider-wrap { width: 14rem; max-width: 100%; }
+    .height-slider { position: relative; height: 22px; margin: 8px 0 2px; }
+    .height-slider input[type="range"] {
+      position: absolute; left: 0; right: 0; top: 50%; width: 100%; margin: 0;
+      transform: translateY(-50%); background: transparent; pointer-events: none;
+      -webkit-appearance: none; appearance: none;
+    }
+    .height-slider input[type="range"]::-webkit-slider-runnable-track { background: transparent; height: 4px; }
+    .height-slider input[type="range"]::-moz-range-track { background: transparent; height: 4px; border: none; }
+    .height-slider input[type="range"]::-webkit-slider-thumb {
+      pointer-events: auto; -webkit-appearance: none; appearance: none;
+      width: 16px; height: 16px; border-radius: 50%; background: #1c1c1a; border: 2px solid #f3eee4; cursor: pointer;
+    }
+    .height-slider input[type="range"]::-moz-range-thumb {
+      pointer-events: auto; width: 16px; height: 16px; border-radius: 50%;
+      background: #1c1c1a; border: 2px solid #f3eee4; cursor: pointer;
+    }
+    .height-track, .height-range {
+      position: absolute; top: 50%; transform: translateY(-50%); height: 3px; border-radius: 2px;
+    }
+    .height-track { left: 0; right: 0; background: rgba(28, 28, 26, 0.2); }
+    .height-range { background: #1c1c1a; }
+    .height-labels { display: flex; justify-content: space-between; font-size: 0.82rem; }
+    .rec-count { font-size: 0.88rem; margin: 0.7rem 0 0.75rem; }
+    .chart-wrap { position: relative; }
+    .chart-wrap svg { display: block; width: 100%; height: auto; }
+    .axis-line, .group-line { stroke: rgba(28, 28, 26, 0.35); stroke-width: 1.2; }
+    .grid-line { stroke: rgba(28, 28, 26, 0.2); stroke-width: 1; stroke-dasharray: 3 3; }
+    .axis-label, .axis-title, .no-results {
+      fill: #1c1c1a;
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+    .axis-label { font-size: 11px; }
+    .axis-title { font-size: 13px; font-weight: 650; }
+    .no-results { font-size: 14px; }
+    .dot { cursor: pointer; stroke: #f3eee4; stroke-width: 1.2; fill-opacity: 0.9; }
+    .dot.dimmed { opacity: 0.06; pointer-events: none; }
+    .dot:hover, .dot:focus { fill-opacity: 1; }
+    .dot:focus { outline: none; stroke: #1c1c1a; stroke-width: 2; }
+    .legend-row { display: flex; flex-wrap: wrap; gap: 0.85rem 1.1rem; margin: 0.8rem 0 1.4rem; font-size: 0.88rem; }
+    .legend-item { display: flex; align-items: center; gap: 0.4rem; }
+    .legend-shape { display: block; }
+    .bpi-legend { display: flex; gap: 1rem; font-size: 0.88rem; font-weight: 650; margin: 0; }
+    .bpi-legend i { display: inline-block; width: 0.65rem; height: 0.65rem; border-radius: 50%; margin-right: 0.35rem; }
+    .bpi-legend .boys { background: #0C447C; }
+    .bpi-legend .girls { background: #E89084; }
+    .chart-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.6rem 1rem; margin: 0.4rem 0 0.5rem; }
+    .chart-head h2 { margin: 0; font-size: 1.05rem; }
+    .scores { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0.8rem; margin: 0.9rem 0; }
+    .score { border-top: 1px solid rgba(28, 28, 26, 0.22); padding: 0.7rem 0 0.2rem; }
+    .score .kicker { margin: 0; font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 650; }
+    .score.boys .kicker, .score.boys .value { color: #0C447C; }
+    .score.girls .kicker, .score.girls .value { color: #C45B4E; }
+    .score .value { display: block; margin: 0.25rem 0 0.15rem; font-size: 3rem; font-weight: 650; letter-spacing: -0.03em; line-height: 1; }
+    .score .n { margin: 0 0 0.55rem; font-size: 0.92rem; }
+    .mix { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .mix span { font-size: 0.78rem; font-weight: 650; border: 1px solid rgba(28, 28, 26, 0.22); border-radius: 999px; padding: 0.15rem 0.55rem; }
+    .takeaway { font-size: 1.02rem; font-weight: 650; margin: 0.2rem 0 0.8rem; }
+    .weights, .credit { margin: 0.35rem 0; font-size: 0.92rem; line-height: 1.5; color: #3a3a36; }
+    .credit a { color: #1c1c1a; }
+    .rec-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: #1c1c1a;
+      color: #f3eee4;
+      padding: 0.6rem 0.7rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      line-height: 1.45;
+      width: 174px;
+      box-sizing: border-box;
+      opacity: 0;
+      z-index: 4;
+    }
+    .rec-tooltip.visible { opacity: 1; }
+    .rec-tooltip.wide { width: 250px; }
+    .rec-tooltip strong { display: block; margin-bottom: 0.1rem; font-size: 0.84rem; }
+    .rec-tooltip .muted { color: #c9c3b6; }
+    .rec-tooltip .flag, .rec-tooltip .note-marker { color: #e7c9a2; }
+    .rec-tooltip .note-line {
+      display: block;
+      margin-top: 0.4rem;
+      padding-top: 0.4rem;
+      border-top: 1px solid rgba(243, 238, 228, 0.25);
+      font-style: italic;
+      font-size: 0.75rem;
+    }
+    .status { margin: 1rem 0; }
+    @media (max-width: 700px) {
+      .reset-filters { margin-left: 0; }
+      h1 { font-size: 1.4rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="home" href="/" aria-label="Home">
+      <span class="home-house">
+        <svg class="home-icon" viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M24 2.5 3.5 18.5h6.2V45.5h28.6V18.5H44.5Z" fill="none" stroke="#f3eee4" stroke-width="2.6" stroke-linejoin="round"/>
+        </svg>
+        <span class="home-room"><img src="/favicon.jpg" alt="" width="1024" height="1024"></span>
+      </span>
+    </a>
+    <nav aria-label="Projects">
+      <a href="/undocumented-benefits/">Immigrants and public benefits</a>
+      <a href="/housing/">Housing</a>
+      <a href="/nova-basketball/" aria-current="page">NoVA Basketball Recruitment</a>
+    </nav>
+  </header>
+  <main>
+    <h1>NoVA Basketball Recruitment</h1>
+    <p class="lede">Virginia high school basketball recruits and their college placements, for the classes of 2022, 2023, 2024, 2025, and 2026.</p>
+    <div class="view-tabs" role="tablist" aria-label="Recruitment views">
+      <button type="button" role="tab" id="tab-boys" aria-controls="panel-boys" aria-selected="true">Boys</button>
+      <span class="sep" aria-hidden="true">|</span>
+      <button type="button" role="tab" id="tab-girls" aria-controls="panel-girls" aria-selected="false" tabindex="-1">Girls</button>
+      <span class="sep" aria-hidden="true">|</span>
+      <button type="button" role="tab" id="tab-bpi" aria-controls="panel-bpi" aria-selected="false" tabindex="-1">BPI</button>
+    </div>
+    <p class="status" id="status" role="status">Loading charts.</p>
+
+    <section class="panel" id="panel-boys" role="tabpanel" aria-labelledby="tab-boys" hidden>
+      <p class="scope">Boys recruits and where they played in college. Filter by graduating year, division, position, height, high school, and college.</p>
+      <div class="rec-toolbar">
+        <div class="rec-filter-group">
+          <div class="rec-filter-head"><h2>Grad year</h2><button type="button" class="mini-toggle year-toggle">Clear</button></div>
+          <div class="chip-row year-chips" role="group" aria-label="Filter by graduation year"></div>
+        </div>
+        <div class="rec-filter-group">
+          <div class="rec-filter-head"><h2>Division</h2><button type="button" class="mini-toggle div-toggle">Clear</button></div>
+          <div class="chip-row div-chips" role="group" aria-label="Filter by division"></div>
+        </div>
+        <div class="rec-filter-group">
+          <div class="rec-filter-head"><h2>Position</h2><button type="button" class="mini-toggle pos-toggle">Clear</button></div>
+          <div class="chip-row pos-chips" role="group" aria-label="Filter by position"></div>
+        </div>
+        <div class="rec-filter-group">
+          <div class="rec-filter-head"><h2>Height</h2><button type="button" class="mini-toggle height-reset">Reset</button></div>
+          <div class="height-slider-wrap">
+            <div class="height-slider">
+              <div class="height-track"></div>
+              <div class="height-range"></div>
+              <input class="height-min" type="range" step="1" aria-label="Minimum height">
+              <input class="height-max" type="range" step="1" aria-label="Maximum height">
+            </div>
+            <div class="height-labels"><span class="height-min-label"></span><span class="height-max-label"></span></div>
+          </div>
+        </div>
+        <div class="rec-filter-group">
+          <h2>High school</h2>
+          <input type="text" class="rec-search hs-search" placeholder="Search e.g. Highland" aria-label="Search by high school name">
+        </div>
+        <div class="rec-filter-group">
+          <h2>College</h2>
+          <input type="text" class="rec-search college-search" placeholder="Search e.g. Michigan" aria-label="Search by college name">
+        </div>
+        <button type="button" class="reset-filters">Reset filters</button>
+      </div>
+      <p class="rec-count" aria-live="polite"></p>
+      <div class="chart-wrap">
+        <svg class="chart" viewBox="0 0 1040 640" role="img"></svg>
+        <div class="rec-tooltip"></div>
+      </div>
+      <div class="legend-row"></div>
+    </section>
+
+    <section class="panel" id="panel-girls" role="tabpanel" aria-labelledby="tab-girls" hidden>
+      <p class="scope">Girls recruits and where they played in college. Filter by graduating year, division, high school, and college.</p>
+      <div class="rec-toolbar">
+        <div class="rec-filter-group">
+          <div class="rec-filter-head"><h2>Grad year</h2><button type="button" class="mini-toggle year-toggle">Clear</button></div>
+          <div class="chip-row year-chips" role="group" aria-label="Filter by graduation year"></div>
+        </div>
+        <div class="rec-filter-group">
+          <div class="rec-filter-head"><h2>Division</h2><button type="button" class="mini-toggle div-toggle">Clear</button></div>
+          <div class="chip-row div-chips" role="group" aria-label="Filter by division"></div>
+        </div>
+        <div class="rec-filter-group">
+          <h2>High school</h2>
+          <input type="text" class="rec-search hs-search" placeholder="Search e.g. Osbourn Park" aria-label="Search by high school name">
+        </div>
+        <div class="rec-filter-group">
+          <h2>College</h2>
+          <input type="text" class="rec-search college-search" placeholder="Search e.g. Christopher Newport" aria-label="Search by college name">
+        </div>
+        <button type="button" class="reset-filters">Reset filters</button>
+      </div>
+      <p class="rec-count" aria-live="polite"></p>
+      <div class="chart-wrap">
+        <svg class="chart" viewBox="0 0 1040 640" role="img"></svg>
+        <div class="rec-tooltip"></div>
+      </div>
+      <div class="legend-row"></div>
+    </section>
+
+    <section class="panel" id="panel-bpi" role="tabpanel" aria-labelledby="tab-bpi" hidden>
+      <p class="weights">Each dot is a placement. Points are 10 for Division I, 6 for Division II, 4 for Division III or NAIA, and 2 for JUCO or other. BPI is the five-year average.</p>
+      <div class="scores">
+        <article class="score boys">
+          <p class="kicker">Boys, five-year BPI</p>
+          <span class="value" data-field="boys-score">—</span>
+          <p class="n" data-field="boys-n"></p>
+          <div class="mix" data-field="boys-mix"></div>
+        </article>
+        <article class="score girls">
+          <p class="kicker">Girls, five-year BPI</p>
+          <span class="value" data-field="girls-score">—</span>
+          <p class="n" data-field="girls-n"></p>
+          <div class="mix" data-field="girls-mix"></div>
+        </article>
+      </div>
+      <p class="takeaway" data-field="lead"></p>
+      <div class="chart-head">
+        <h2>College placements</h2>
+        <div class="bpi-legend">
+          <span><i class="boys"></i>Boys</span>
+          <span><i class="girls"></i>Girls</span>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <svg class="chart" viewBox="0 0 1040 640" role="img" aria-label="Virginia boys and girls college basketball placements, 2022 to 2026"></svg>
+        <div class="rec-tooltip"></div>
+      </div>
+      <p class="credit">College destination data from <a href="https://novahoops.com">NovaHoops.com</a>, used with permission.</p>
+    </section>
+  </main>
+  <script src="recruitment.js"></script>
+  <script src="bpi.js"></script>
+  <script>
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+    var panels = {
+      boys: document.getElementById("panel-boys"),
+      girls: document.getElementById("panel-girls"),
+      bpi: document.getElementById("panel-bpi")
+    };
+    function showTab(name, focus) {
+      if (!panels[name]) name = "boys";
+      tabs.forEach(function (tab) {
+        var on = tab.id === "tab-" + name;
+        tab.setAttribute("aria-selected", on ? "true" : "false");
+        tab.tabIndex = on ? 0 : -1;
+        if (on && focus) tab.focus();
+      });
+      Object.keys(panels).forEach(function (key) {
+        panels[key].hidden = key !== name;
+      });
+      if (location.hash !== "#" + name) history.replaceState(null, "", "#" + name);
+    }
+    tabs.forEach(function (tab, index) {
+      tab.addEventListener("click", function () { showTab(tab.id.replace("tab-", ""), false); });
+      tab.addEventListener("keydown", function (ev) {
+        var next = index;
+        if (ev.key === "ArrowRight") next = (index + 1) % tabs.length;
+        else if (ev.key === "ArrowLeft") next = (index - 1 + tabs.length) % tabs.length;
+        else return;
+        ev.preventDefault();
+        showTab(tabs[next].id.replace("tab-", ""), true);
+      });
+    });
+    var initial = (location.hash || "#boys").slice(1);
+    showTab(panels[initial] ? initial : "boys", false);
+
+    Promise.all([
+      fetch("boys.json").then(function (r) { if (!r.ok) throw new Error("boys"); return r.json(); }),
+      fetch("girls.json").then(function (r) { if (!r.ok) throw new Error("girls"); return r.json(); })
+    ]).then(function (pair) {
+      mountRecruitment(panels.boys, pair[0], {
+        xMax: 350,
+        xAxis: "VA State Rank  —  better-ranked recruits plot further right (lower rank number = better)",
+        chartLabel: "Scatterplot of VA state rank versus college placement tier",
+        positions: true,
+        height: true
+      });
+      mountRecruitment(panels.girls, pair[1], {
+        xMax: 400,
+        xAxis: "VA girls team rank  —  better-ranked teams plot further right (lower rank number = better)",
+        chartLabel: "Scatterplot of Virginia girls team rank versus college placement tier",
+        positions: false,
+        height: false
+      });
+      mountBPI(panels.bpi, pair[0].concat(pair[1]));
+      document.getElementById("status").hidden = true;
+    }).catch(function () {
+      document.getElementById("status").textContent = "Could not load placement data.";
+    });
+  </script>
+</body>
+</html>
