@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Immigrants and public benefits</title>
   <link rel="icon" href="/favicon.jpg">
+  <link rel="stylesheet" href="/site.css">
   <style>
     html, body { margin: 0; height: 100%; background: #1c1c1a; color: #f3eee4; }
     body {
@@ -13,15 +14,6 @@
       height: 100vh;
       font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
     }
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: 0.35rem 1.25rem;
-      padding: 0.55rem 1rem;
-    }
-    header a { color: #f3eee4; text-decoration: none; font-size: 0.92rem; }
-    h1 { margin: 0; font-size: 0.95rem; font-weight: 500; }
     .stage { flex: 1; display: flex; min-height: 0; }
     .frame-col { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
     .sheet-text {
@@ -119,9 +111,12 @@
   </style>
 </head>
 <body>
-  <header>
-    <a href="/">Jared Holsing</a>
-    <h1>Immigrants and public benefits</h1>
+  <header class="site-header">
+    <a class="home" href="/">Jared Holsing</a>
+    <nav aria-label="Projects">
+      <a href="/undocumented-benefits/" aria-current="page">Immigrants and public benefits</a>
+      <a href="/housing/">Housing</a>
+    </nav>
   </header>
   <div class="stage">
     <div class="frame-col">

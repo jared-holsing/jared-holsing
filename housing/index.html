@@ -5,18 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Housing</title>
   <link rel="icon" href="/favicon.jpg">
+  <link rel="stylesheet" href="/site.css">
   <style>
     html, body { margin: 0; background: #1c1c1a; color: #f3eee4; }
     body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: 0.35rem 1.25rem;
-      padding: 0.55rem 1rem;
-    }
-    header a { color: #f3eee4; text-decoration: none; font-size: 0.92rem; }
-    h1 { margin: 0; font-size: 0.95rem; font-weight: 500; }
     .slides { margin: 0; padding: 0 0 1.5rem; }
     .slides img {
       display: block;
@@ -28,9 +20,12 @@
   </style>
 </head>
 <body>
-  <header>
-    <a href="/">Jared Holsing</a>
-    <h1>Housing</h1>
+  <header class="site-header">
+    <a class="home" href="/">Jared Holsing</a>
+    <nav aria-label="Projects">
+      <a href="/undocumented-benefits/">Immigrants and public benefits</a>
+      <a href="/housing/" aria-current="page">Housing</a>
+    </nav>
   </header>
   <main class="slides">
     <figure>
