@@ -155,10 +155,10 @@
 
 .slide-page .slide-progress {
   display: flex;
-  gap: 0.15rem 0.35rem;
-  align-items: center;
+  gap: 0.4rem;
+  align-items: stretch;
   margin: 0;
-  padding: 0.28rem 0.55rem;
+  padding: 0.35rem 0.6rem 0.4rem;
   overflow-x: auto;
   background: #1c1c1a;
   border-bottom: 1px solid rgba(243, 238, 228, 0.28);
@@ -166,21 +166,40 @@
 }
 .slide-page .slide-progress::-webkit-scrollbar { display: none; }
 .slide-page .slide-progress a {
-  flex: none;
-  max-width: none;
-  display: block;
+  flex: 0 0 6.5rem;
+  max-width: 8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
   color: #f3eee4;
   text-decoration: none;
-  font-size: 0.78rem;
+  font-size: 0.72rem;
   line-height: 1.2;
-  white-space: nowrap;
-  opacity: 0.62;
-  padding: 0.32rem 0.4rem;
+  opacity: 0.72;
+}
+.slide-page .slide-progress img {
+  display: block;
+  width: 100%;
+  height: 2.2rem;
+  object-fit: cover;
+  object-position: center top;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(243, 238, 228, 0.22);
+}
+.slide-page .slide-progress a span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  white-space: normal;
+  min-height: 2.4em;
 }
 .slide-page .slide-progress a[aria-current="true"] {
   opacity: 1;
   font-weight: 650;
-  box-shadow: inset 0 -2px 0 #f3eee4;
+}
+.slide-page .slide-progress a[aria-current="true"] img {
+  box-shadow: 0 0 0 2px #f3eee4;
 }
 
 @media (max-width: 720px), (max-height: 500px) and (max-width: 1020px) {

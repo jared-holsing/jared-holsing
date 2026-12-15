@@ -87,6 +87,24 @@
       align-items: flex-start;
       gap: 0.28rem;
     }
+    .headline {
+      position: fixed;
+      z-index: 1;
+      left: max(1.15rem, 4vw);
+      right: 1.15rem;
+      bottom: max(1.15rem, 5vh);
+      margin: 0;
+      max-width: 34rem;
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-weight: 500;
+      font-size: clamp(1.45rem, 4.4vw, 3.15rem);
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      color: #f3eee4;
+      text-shadow:
+        0 1px 2px rgba(28, 28, 26, 0.9),
+        0 6px 22px rgba(28, 28, 26, 0.72);
+    }
     @media (max-width: 720px), (max-height: 500px) and (max-width: 1020px) {
       .home-nav {
         top: 0.75rem;
@@ -123,7 +141,8 @@
       <a href="/liberty-convo/">Liberty Convo (Fall 2026)</a>
     </div>
   </nav>
-  <img class="landing" src="landing.jpg" alt="Thoughts and projects at the intersection of theology, politics, and culture.">
+  <img class="landing" src="landing.jpg" alt="A pen and a cup of coffee on a sheet of paper.">
+  <h1 class="headline">Thoughts and projects at the intersection of theology, politics, and culture.</h1>
   <script src="/nav.js"></script>
 </body>
 </html>
