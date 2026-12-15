@@ -7,53 +7,73 @@
   <link rel="icon" href="/favicon.jpg">
   <link rel="stylesheet" href="/site.css">
   <style>
-    html, body { margin: 0; height: 100%; background: #1c1c1a; color: #f3eee4; }
-    body {
-      display: flex;
-      flex-direction: column;
-      height: 100dvh;
-      overflow: hidden;
-      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    }
-    .pinned { flex: none; }
-    .pinned .site-header { position: static; }
+    html, body { margin: 0; background: #1c1c1a; color: #f3eee4; }
+    body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+    .chrome { position: sticky; top: 0; z-index: 6; }
+    .chrome .site-header { position: static; }
     .source {
       margin: 0;
-      padding: 0.35rem 1rem;
+      padding: 0.3rem 1rem;
       background: #f3eee4;
       color: #1c1c1a;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       line-height: 1.35;
     }
     .source a { color: #1c1c1a; }
-    .slides {
-      flex: 1;
-      min-height: 0;
-      margin: 0;
-      overflow-y: auto;
-      scroll-snap-type: y mandatory;
-      container-type: size;
-    }
-    .slides figure {
-      height: 100cqh;
-      margin: 0;
+    .slide-progress {
       display: flex;
-      align-items: center;
-      justify-content: center;
-      scroll-snap-align: start;
-      scroll-snap-stop: always;
+      gap: 0.45rem;
+      margin: 0;
+      padding: 0.4rem 0.7rem 0.45rem;
+      overflow-x: auto;
+      background: #1c1c1a;
+      border-bottom: 1px solid rgba(243, 238, 228, 0.28);
     }
-    .slides img {
+    .slide-progress a {
+      flex: 1 0 6.4rem;
+      max-width: 8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.22rem;
+      color: #f3eee4;
+      text-decoration: none;
+      font-size: 0.72rem;
+      line-height: 1.2;
+      opacity: 0.62;
+    }
+    .slide-progress img {
       display: block;
       width: 100%;
-      height: 100%;
-      object-fit: contain;
+      height: 2.35rem;
+      object-fit: cover;
       object-position: center;
+      background: #fff;
+      box-shadow: inset 0 0 0 1px rgba(243, 238, 228, 0.2);
+    }
+    .slide-progress a[aria-current="true"] {
+      opacity: 1;
+      font-weight: 650;
+    }
+    .slide-progress a[aria-current="true"] img {
+      box-shadow: 0 0 0 2px #f3eee4;
+    }
+    .slides { margin: 0; padding: 0.75rem 0 2rem; }
+    .slides figure {
+      margin: 0 0 1.25rem;
+      scroll-margin-top: calc(var(--chrome, 10rem) + 0.5rem);
+    }
+    .slides figure img {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: min(90dvh, calc(100dvh - var(--chrome, 10rem) - 10dvh));
+      margin: 0 auto;
     }
   </style>
 </head>
 <body>
-  <div class="pinned">
+  <div class="chrome">
     <header class="site-header">
       <a class="home" href="/" aria-label="Home">
         <span class="home-house">
@@ -70,44 +90,102 @@
       </nav>
     </header>
     <p class="source">These slides are based on the National Immigration Forum fact sheet, <a href="https://forumtogether.org/article/fact-sheet-immigrants-and-public-benefits-in-2026/">Immigrants and Public Benefits in 2026</a>.</p>
+    <nav class="slide-progress" aria-label="Slides">
+      <a href="#who-can-get-what" aria-current="true"><img src="01.png" alt="" width="1080" height="1350"><span>Who can get what</span></a>
+      <a href="#rules-of-the-game"><img src="02.png" alt="" width="1080" height="1350"><span>Rules of the game</span></a>
+      <a href="#long-term-green-card"><img src="03.png" alt="" width="1080" height="1350"><span>Long-term green card</span></a>
+      <a href="#recent-green-card"><img src="04.png" alt="" width="1080" height="1350"><span>Recent green card</span></a>
+      <a href="#humanitarian-arrival"><img src="05.png" alt="" width="1080" height="1350"><span>Humanitarian arrival</span></a>
+      <a href="#temporary-visa"><img src="06.png" alt="" width="1080" height="1350"><span>Temporary visa</span></a>
+      <a href="#daca"><img src="07.png" alt="" width="1080" height="1350"><span>DACA</span></a>
+      <a href="#mixed-status-family"><img src="08.png" alt="" width="1080" height="1350"><span>Mixed-status family</span></a>
+      <a href="#undocumented-worker"><img src="09.png" alt="" width="1080" height="1350"><span>Undocumented worker</span></a>
+      <a href="#four-tiers"><img src="10.png" alt="" width="1080" height="1350"><span>Four tiers</span></a>
+      <a href="#all-seven"><img src="11.png" alt="" width="1080" height="1350"><span>All seven</span></a>
+      <a href="#timeline"><img src="12.png" alt="" width="1080" height="1350"><span>Timeline</span></a>
+    </nav>
   </div>
   <main class="slides">
-    <figure>
+    <figure id="who-can-get-what">
       <img src="01.png" width="1080" height="1350" alt="Who can get what? A guide comparing rules through 2024 with what changed in 2025–26, for green card holders, refugees and asylees, temporary visas, DACA recipients, mixed-status families, and undocumented workers.">
     </figure>
-    <figure>
+    <figure id="rules-of-the-game">
       <img src="02.png" width="1080" height="1350" loading="lazy" alt="The rules of the game, then and now. Who counts as a qualified immigrant, what the five-year bar and public charge rules were through 2024, and what stayed the same or changed in 2025–26.">
     </figure>
-    <figure>
+    <figure id="long-term-green-card">
       <img src="03.png" width="1080" height="1350" loading="lazy" alt="The long-term green card holder. Safety-net, Medicare, ACA, and tax-credit eligibility stayed the same. What changed is the public charge risk for relatives they sponsor.">
     </figure>
-    <figure>
+    <figure id="recent-green-card">
       <img src="04.png" width="1080" height="1350" loading="lazy" alt="The recently arrived green card holder. The five-year wait for SNAP, Medicaid, CHIP, TANF, and SSI dates to 1996 and did not change. Public charge discretion for relatives they sponsor did.">
     </figure>
-    <figure>
+    <figure id="humanitarian-arrival">
       <img src="05.png" width="1080" height="1350" loading="lazy" alt="The humanitarian arrival: refugees, asylees, and Afghan or Iraqi Special Immigrant Visa holders. SNAP, Medicaid, CHIP, and ACA eligibility narrowed for people without a green card. Work, a Social Security number, and tax credits did not change.">
     </figure>
-    <figure>
+    <figure id="temporary-visa">
       <img src="06.png" width="1080" height="1350" loading="lazy" alt="The high-skilled temporary visa holder on an H-1B, L-1, or F-1. Still barred from the federal safety net. Marketplace subsidies narrow mainly to green card holders from 2027.">
     </figure>
-    <figure>
+    <figure id="daca">
       <img src="07.png" width="1080" height="1350" loading="lazy" alt="The DACA recipient. Still barred from SNAP, Medicaid, TANF, SSI, and HUD. A brief ACA marketplace window was closed by a 2025 rule. Tax credits and state programs did not change.">
     </figure>
-    <figure>
+    <figure id="mixed-status-family">
       <img src="08.png" width="1080" height="1350" loading="lazy" alt="The mixed-status family. Citizen children’s Medicaid, SNAP, and WIC eligibility did not change. The Child Tax Credit now needs a parent’s Social Security number. Family benefit use can be weighed for green-card applicants.">
     </figure>
-    <figure>
+    <figure id="undocumented-worker">
       <img src="09.png" width="1080" height="1350" loading="lazy" alt="The single undocumented worker. Federal safety-net benefits were already barred. Emergency Medicaid, K–12, and disaster aid stay open. Limits on health centers, Title X, and Head Start were vacated in court.">
     </figure>
-    <figure>
+    <figure id="four-tiers">
       <img src="10.png" width="1080" height="1350" loading="lazy" alt="Four tiers of access. Programs open to everyone did not change. Earned and tax-linked benefits, the federal safety net, and community programs are where 2025–26 changed the rules.">
     </figure>
-    <figure>
+    <figure id="all-seven">
       <img src="11.png" width="1080" height="1350" loading="lazy" alt="All seven situations, from 2024 to 2026. A comparison of SNAP or Medicaid, the Child Tax Credit, and the verdict for each group.">
     </figure>
-    <figure>
+    <figure id="timeline">
       <img src="12.png" width="1080" height="1350" loading="lazy" alt="What was true, and what changed. A timeline from the 1996 welfare law through the 2025–26 cuts, the public charge rule, and the court action.">
     </figure>
   </main>
+  <script>
+    var chrome = document.querySelector(".chrome");
+    var bar = document.querySelector(".slide-progress");
+    var figures = Array.prototype.slice.call(document.querySelectorAll(".slides figure"));
+    var links = Array.prototype.slice.call(bar.querySelectorAll("a"));
+    var current = 0;
+
+    function measure() {
+      document.documentElement.style.setProperty("--chrome", chrome.offsetHeight + "px");
+    }
+
+    function setCurrent(index) {
+      if (index < 0 || index >= links.length) return;
+      current = index;
+      links.forEach(function (link, i) {
+        if (i === index) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+      });
+      var link = links[index];
+      var left = link.offsetLeft;
+      var right = left + link.offsetWidth;
+      if (left < bar.scrollLeft || right > bar.scrollLeft + bar.clientWidth) {
+        bar.scrollTo({ left: Math.max(0, left - 12), behavior: "smooth" });
+      }
+    }
+
+    function slideAtBar() {
+      var line = chrome.getBoundingClientRect().bottom + 24;
+      var index = 0;
+      figures.forEach(function (figure, i) {
+        if (figure.getBoundingClientRect().top <= line) index = i;
+      });
+      if (index !== current) setCurrent(index);
+    }
+
+    links.forEach(function (link, i) {
+      link.addEventListener("click", function () { setCurrent(i); });
+    });
+
+    measure();
+    slideAtBar();
+    window.addEventListener("resize", function () { measure(); slideAtBar(); });
+    window.addEventListener("scroll", slideAtBar, { passive: true });
+  </script>
 </body>
 </html>
