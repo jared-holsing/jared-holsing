@@ -64,7 +64,7 @@
     }
   </style>
 </head>
-<body>
+<body class="slide-page">
   <header class="site-header">
     <a class="home" href="/" aria-label="Home">
       <span class="home-house">
@@ -84,6 +84,11 @@
     </nav>
   </header>
   <nav class="slide-progress" aria-label="Slides">
+    <label class="titles-toggle">
+      <input type="checkbox" aria-label="Slide titles">
+      <span class="when-closed">Titles</span>
+      <span class="when-open">Close</span>
+    </label>
     <a href="#what-is-the-dsa" aria-current="true"><img src="01.jpg" alt="" width="819" height="1024"><span>What is the DSA</span></a>
     <a href="#who-should-own"><img src="02.jpg" alt="" width="819" height="1024"><span>Who should own</span></a>
     <a href="#democracy"><img src="03.png" alt="" width="2160" height="2700"><span>Democracy</span></a>
@@ -127,6 +132,15 @@
       var chrome = headerH + bar.offsetHeight;
       document.documentElement.style.setProperty("--header-h", headerH + "px");
       document.documentElement.style.setProperty("--chrome", chrome + "px");
+      var nav = header.querySelector("nav");
+      var currentPage = nav.querySelector("[aria-current='page']");
+      if (currentPage && nav.scrollWidth > nav.clientWidth + 4) {
+        var left = currentPage.offsetLeft;
+        var right = left + currentPage.offsetWidth;
+        if (left < nav.scrollLeft || right > nav.scrollLeft + nav.clientWidth) {
+          nav.scrollLeft = Math.max(0, left - 8);
+        }
+      }
     }
 
     function setCurrent(index) {
@@ -156,6 +170,9 @@
     links.forEach(function (link, i) {
       link.addEventListener("click", function () { setCurrent(i); });
     });
+
+    var titlesToggle = bar.querySelector(".titles-toggle input");
+    if (titlesToggle) titlesToggle.addEventListener("change", measure);
 
     measure();
     slideAtBar();

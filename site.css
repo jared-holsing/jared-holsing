@@ -77,3 +77,131 @@
     border-left: 0;
   }
 }
+
+.titles-toggle { display: none; }
+
+/* Slide pages: a phone in portrait is narrow, and sideways it is short.
+   Keep the desktop header and labeled thumbnails above those sizes. */
+@media (max-width: 720px), (max-height: 500px) and (max-width: 1020px) {
+  .slide-page .site-header {
+    flex-wrap: nowrap;
+    gap: 0.35rem 0.5rem;
+    padding: 0.22rem max(0.45rem, env(safe-area-inset-right)) 0.22rem max(0.45rem, env(safe-area-inset-left));
+  }
+  .slide-page .site-header nav {
+    width: auto;
+    flex: 1 1 auto;
+    min-width: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding-left: 0.55rem;
+    border-left: 1px solid rgba(243, 238, 228, 0.35);
+    scrollbar-width: none;
+  }
+  .slide-page .site-header nav::-webkit-scrollbar { display: none; }
+  .slide-page .site-header nav a {
+    flex: none;
+    white-space: nowrap;
+    font-size: 0.8rem;
+    padding: 0.28rem 0.45rem;
+  }
+  .slide-page .source {
+    padding: 0.22rem 0.55rem;
+    font-size: 0.75rem;
+    line-height: 1.3;
+  }
+  .slide-page .slide-progress {
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.22rem max(0.4rem, env(safe-area-inset-right)) 0.22rem max(0.4rem, env(safe-area-inset-left));
+    scrollbar-width: none;
+  }
+  .slide-page .slide-progress::-webkit-scrollbar { display: none; }
+  .slide-page .titles-toggle {
+    display: inline-flex;
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    flex: none;
+    align-items: center;
+    align-self: stretch;
+    margin: -0.22rem 0.1rem -0.22rem 0;
+    padding: 0 0.5rem;
+    background: #1c1c1a;
+    color: #f3eee4;
+    font: inherit;
+    font-size: 0.72rem;
+    cursor: pointer;
+    border-right: 1px solid rgba(243, 238, 228, 0.28);
+  }
+  .slide-page .titles-toggle input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+  }
+  .slide-page .titles-toggle .when-open { display: none; }
+  .slide-page .slide-progress:has(.titles-toggle input:checked) .when-closed { display: none; }
+  .slide-page .slide-progress:has(.titles-toggle input:checked) .when-open { display: inline; }
+  .slide-page .titles-toggle:focus-within {
+    outline: 1px solid #f3eee4;
+    outline-offset: -2px;
+  }
+  .slide-page .slide-progress a {
+    flex: 0 0 2.2rem;
+    max-width: 2.2rem;
+    gap: 0;
+  }
+  .slide-page .slide-progress img {
+    height: 1.45rem;
+  }
+  .slide-page .slide-progress a > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .slide-page .slide-progress:has(.titles-toggle input:checked) a {
+    flex-basis: 5.5rem;
+    max-width: 6.8rem;
+    gap: 0.18rem;
+  }
+  .slide-page .slide-progress:has(.titles-toggle input:checked) a > span {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+  }
+  .slide-page .slide-progress:has(.titles-toggle input:checked) img {
+    height: 1.65rem;
+  }
+  .slide-page .slides {
+    padding-top: 0.4rem;
+    padding-bottom: calc(100dvh - var(--chrome, 8rem));
+  }
+  .slide-page .slides figure { margin-bottom: 0.7rem; }
+}
+
+/* Sideways, a height cap turns a portrait slide into a narrow column.
+   Use the width of the screen and scroll through the slide. */
+@media (max-height: 500px) and (max-width: 1020px) {
+  .slide-page .slides figure img {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    max-height: none;
+  }
+}
