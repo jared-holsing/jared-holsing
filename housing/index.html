@@ -75,7 +75,11 @@
         <span class="home-room"><img src="/favicon.jpg" alt="" width="1024" height="1024"></span>
       </span>
     </a>
-    <nav aria-label="Projects">
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="project-nav">
+      <span class="nav-toggle-icon" aria-hidden="true"></span>
+      <span class="nav-toggle-text">Projects</span>
+    </button>
+    <nav id="project-nav" aria-label="Projects">
       <a href="/undocumented-benefits/">Immigrants and public benefits</a>
       <a href="/housing/" aria-current="page">Housing</a>
       <a href="/nova-basketball/">NoVA Basketball Recruitment</a>
@@ -180,5 +184,6 @@
     window.addEventListener("resize", function () { measure(); slideAtBar(); });
     window.addEventListener("scroll", slideAtBar, { passive: true });
   </script>
+  <script src="/nav.js"></script>
 </body>
 </html>

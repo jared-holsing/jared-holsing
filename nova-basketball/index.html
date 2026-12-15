@@ -202,7 +202,11 @@
         <span class="home-room"><img src="/favicon.jpg" alt="" width="1024" height="1024"></span>
       </span>
     </a>
-    <nav aria-label="Projects">
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="project-nav">
+      <span class="nav-toggle-icon" aria-hidden="true"></span>
+      <span class="nav-toggle-text">Projects</span>
+    </button>
+    <nav id="project-nav" aria-label="Projects">
       <a href="/undocumented-benefits/">Immigrants and public benefits</a>
       <a href="/housing/">Housing</a>
       <a href="/nova-basketball/" aria-current="page">NoVA Basketball Recruitment</a>
@@ -388,5 +392,6 @@
       document.getElementById("status").textContent = "Could not load placement data.";
     });
   </script>
+  <script src="/nav.js"></script>
 </body>
 </html>

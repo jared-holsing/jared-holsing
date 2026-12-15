@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Jared Holsing</title>
   <link rel="icon" href="favicon.jpg">
+  <link rel="stylesheet" href="/site.css">
   <style>
     html, body { margin: 0; height: 100%; background: #1c1c1a; }
     body { display: grid; place-items: center; }
@@ -41,18 +42,49 @@
       text-decoration: underline;
       text-underline-offset: 0.22em;
     }
+    .home-nav-links {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.28rem;
+    }
+    @media (max-width: 720px) {
+      .home-nav {
+        top: 0.75rem;
+        left: 0.75rem;
+        max-width: calc(100% - 1.5rem);
+      }
+      .home-nav .nav-toggle {
+        margin: 0;
+        background: rgba(28, 28, 26, 0.82);
+      }
+      .home-nav-links { display: none; }
+      .home-nav.is-open .home-nav-links {
+        display: flex;
+        margin-top: 0.45rem;
+        padding: 0.75rem 0.9rem 0.9rem;
+        background: rgba(28, 28, 26, 0.94);
+      }
+    }
   </style>
 </head>
 <body>
   <nav class="home-nav" aria-label="Projects">
-    <p>Projects</p>
-    <a href="/undocumented-benefits/">Immigrants and public benefits</a>
-    <a href="/housing/">Housing</a>
-    <a href="/nova-basketball/">NoVA Basketball Recruitment</a>
-    <a href="/muslims-in-america/">Muslims in America</a>
-    <a href="/dsa/">Democratic Socialists of America (DSA)</a>
-    <a href="/liberty-convo/">Liberty Convo (Fall 2026)</a>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="home-projects">
+      <span class="nav-toggle-icon" aria-hidden="true"></span>
+      <span class="nav-toggle-text">Projects</span>
+    </button>
+    <div class="home-nav-links" id="home-projects">
+      <p>Projects</p>
+      <a href="/undocumented-benefits/">Immigrants and public benefits</a>
+      <a href="/housing/">Housing</a>
+      <a href="/nova-basketball/">NoVA Basketball Recruitment</a>
+      <a href="/muslims-in-america/">Muslims in America</a>
+      <a href="/dsa/">Democratic Socialists of America (DSA)</a>
+      <a href="/liberty-convo/">Liberty Convo (Fall 2026)</a>
+    </div>
   </nav>
   <img src="landing.jpg" alt="Thoughts and projects at the intersection of theology, politics, and culture.">
+  <script src="/nav.js"></script>
 </body>
 </html>
