@@ -7,768 +7,85 @@
   <link rel="icon" href="/favicon.jpg">
   <link rel="stylesheet" href="/site.css">
   <style>
-    html, body { margin: 0; height: 100%; background: #1c1c1a; color: #f3eee4; }
-    body {
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
-    }
-    .stage { flex: 1; display: flex; min-height: 0; }
-    .frame-col { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-    .sheet-text {
-      flex: none;
-      max-height: 36vh;
-      overflow: auto;
+    html, body { margin: 0; background: #1c1c1a; color: #f3eee4; }
+    body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+    .pinned { position: sticky; top: 0; z-index: 6; }
+    .pinned .site-header { position: static; }
+    .source {
       margin: 0;
-      padding: 0.9rem 1.15rem 1.3rem;
+      padding: 0.75rem 1.05rem 0.85rem;
       background: #f3eee4;
       color: #1c1c1a;
-      font-size: 0.92rem;
-      line-height: 1.5;
+      font-size: 0.95rem;
+      line-height: 1.45;
     }
-    .sheet-text[hidden] { display: none; }
-    .sheet-text h2 { font-size: 1.02rem; font-weight: 650; margin: 1rem 0 0.35rem; }
-    .sheet-text p { margin: 0.4rem 0; }
-    .sheet-text ul { margin: 0.2rem 0 0.55rem; padding-left: 1.2rem; }
-    .sheet-text li { margin: 0.22rem 0; }
-    .sheet-text .hit { background: #f3dd8a; border-radius: 2px; }
-    .sheet-text .hit.current { background: #e2b340; box-shadow: inset 0 0 0 2px #1c1c1a; }
-    .embed-frame {
-      position: relative;
-      flex: 1 1 auto;
-      display: flex;
-      min-height: 880px;
-      margin: 0.35rem 0.8rem 0;
-      border: 2px solid #f3eee4;
-      box-sizing: border-box;
-    }
-    .embed-frame iframe { flex: 1 1 auto; width: 100%; height: 100%; min-height: 0; border: 0; background: #fff; }
-    .locator {
-      position: absolute;
-      left: 0;
-      z-index: 2;
-      width: 0;
-      height: 0;
-      pointer-events: none;
-      transition: top 180ms ease;
-    }
-    .locator[hidden] { display: none; }
-    .locator-arrow {
-      position: absolute;
-      top: 0;
-      left: 0;
+    .source a { color: #1c1c1a; }
+    .slides { margin: 0; padding: 0.85rem 0 1.5rem; }
+    .slides figure { margin: 0 0 0.85rem; }
+    .slides img {
       display: block;
-      width: 96px;
-      height: 64px;
-      transform: translate(-10px, -32px);
-      overflow: visible;
-    }
-    .source { margin: 0; padding: 0.65rem 1rem; font-size: 0.8rem; line-height: 1.4; overflow-wrap: anywhere; }
-    .source a, .key-links a { color: #f3eee4; }
-    aside {
-      width: 18.5rem;
-      flex: none;
-      box-sizing: border-box;
-      overflow: auto;
-      padding: 0.9rem 1rem 1.1rem;
-      border-left: 1px solid rgba(243, 238, 228, 0.28);
-    }
-    aside form { margin: 0; }
-    aside label { display: block; margin-bottom: 0.35rem; font-size: 0.82rem; }
-    aside input[type="text"] {
       width: 100%;
-      box-sizing: border-box;
-      background: #1c1c1a;
-      color: #f3eee4;
-      border: 1px solid rgba(243, 238, 228, 0.28);
-      padding: 0.45rem 0.55rem;
-      font: inherit;
-    }
-    aside button {
-      margin-top: 0.45rem;
-      background: #f3eee4;
-      color: #1c1c1a;
-      border: 0;
-      padding: 0.4rem 0.75rem;
-      font: inherit;
-      cursor: pointer;
-    }
-    .actions, .passage-nav { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
-    .passage-nav { margin-top: 0.45rem; }
-    .passage-nav button, .actions button { margin-top: 0.45rem; }
-    .passage-nav button { margin-top: 0; }
-    .count { font-size: 0.78rem; }
-    .answer { margin: 0.7rem 0 0; font-size: 0.8rem; line-height: 1.45; }
-    .key-links { margin: 0.7rem 0 0; padding-left: 1.1rem; font-size: 0.8rem; line-height: 1.45; }
-    .key-links li { margin: 0.25rem 0; }
-    @media (max-width: 720px) {
-      .stage { flex-direction: column; }
-      .frame-col { min-height: 70vh; }
-      .embed-frame { min-height: 880px; }
-      aside { width: auto; border-left: 0; border-top: 1px solid rgba(243, 238, 228, 0.28); }
+      height: auto;
+      background: #fff;
     }
   </style>
 </head>
 <body>
-  <header class="site-header">
-    <a class="home" href="/" aria-label="Home">
-      <span class="home-house">
-        <svg class="home-icon" viewBox="0 0 48 48" aria-hidden="true">
-          <path d="M24 2.5 3.5 18.5h6.2V45.5h28.6V18.5H44.5Z" fill="none" stroke="#f3eee4" stroke-width="2.6" stroke-linejoin="round"/>
-        </svg>
-        <span class="home-room"><img src="/favicon.jpg" alt="" width="1024" height="1024"></span>
-      </span>
-    </a>
-    <nav aria-label="Projects">
-      <a href="/undocumented-benefits/" aria-current="page">Immigrants and public benefits</a>
-      <a href="/housing/">Housing</a>
-      <a href="/nova-basketball/">NoVA Basketball Recruitment</a>
-    </nav>
-  </header>
-  <div class="stage">
-    <div class="frame-col">
-      <article id="sheet-text" class="sheet-text" aria-label="Fact sheet text" hidden></article>
-      <div class="embed-frame">
-        <div id="locator" class="locator" hidden aria-hidden="true">
-          <svg class="locator-arrow" viewBox="0 0 96 64" aria-hidden="true">
-            <path d="M0 18 H48 L48 2 L96 32 L48 62 L48 46 H0 Z" fill="#f3eee4"/>
-            <path d="M6 22 H50 L50 8 L88 32 L50 56 L50 42 H6 Z" fill="#e2b340" stroke="#1c1c1a" stroke-width="3" stroke-linejoin="round"/>
+  <div class="pinned">
+    <header class="site-header">
+      <a class="home" href="/" aria-label="Home">
+        <span class="home-house">
+          <svg class="home-icon" viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M24 2.5 3.5 18.5h6.2V45.5h28.6V18.5H44.5Z" fill="none" stroke="#f3eee4" stroke-width="2.6" stroke-linejoin="round"/>
           </svg>
-        </div>
-        <iframe id="sheet" src="https://forumtogether.org/article/fact-sheet-immigrants-and-public-benefits-in-2026/" title="Immigrants and public benefits"></iframe>
-      </div>
-      <p class="source"><a href="https://forumtogether.org/article/fact-sheet-immigrants-and-public-benefits-in-2026/">https://forumtogether.org/article/fact-sheet-immigrants-and-public-benefits-in-2026/</a></p>
-    </div>
-    <aside>
-      <form id="ask-form">
-        <label for="question">Question</label>
-        <input id="question" type="text" autocomplete="off">
-        <div class="actions">
-          <button type="submit">Answer</button>
-          <button type="button" id="clear">Clear</button>
-        </div>
-        <p class="answer" aria-live="polite"></p>
-        <button type="button" id="show-section" hidden>Show this passage</button>
-        <div class="passage-nav" hidden>
-          <button type="button" id="prev">Previous</button>
-          <button type="button" id="next">Next</button>
-          <span class="count" id="passage-count"></span>
-        </div>
-        <ul class="key-links" hidden></ul>
-      </form>
-    </aside>
+          <span class="home-room"><img src="/favicon.jpg" alt="" width="1024" height="1024"></span>
+        </span>
+      </a>
+      <nav aria-label="Projects">
+        <a href="/undocumented-benefits/" aria-current="page">Immigrants and public benefits</a>
+        <a href="/housing/">Housing</a>
+        <a href="/nova-basketball/">NoVA Basketball Recruitment</a>
+      </nav>
+    </header>
+    <p class="source">These slides are based on the National Immigration Forum fact sheet, <a href="https://forumtogether.org/article/fact-sheet-immigrants-and-public-benefits-in-2026/">Immigrants and Public Benefits in 2026</a>.</p>
   </div>
-  <script>
-    const stop = new Set("a an the of and or to for in on is are was be this that with from by at as it its if how what who when where why do does did can about into than then not no yes page tell me please just your you they their our".split(" "));
-    const senses = [
-      ["school", "schools", "education", "k-12", "k12", "public school", "public education"],
-      ["food", "snap", "nutrition", "wic"],
-      ["cash", "tanf", "ssi", "cash assistance"],
-      ["health", "healthcare", "medicaid", "chip", "medical"],
-      ["housing", "hud", "section 8"],
-      ["tax", "taxes", "tax credit", "ctc", "eitc"],
-      ["refugee", "refugees"],
-      ["asylee", "asylees", "asylum"],
-      ["undocumented"],
-      ["federal", "federally"]
-    ];
-    const citations = [
-      { label: "Personal Responsibility and Work Opportunity Reconciliation Act of 1996 (PRWORA)", url: "https://www.congress.gov/bill/104th-congress/house-bill/3734/text", needle: "personal responsibility and work opportunity reconciliation act" },
-      { label: "Supplemental Nutrition Assistance Program (SNAP)", url: "https://www.fns.usda.gov/snap/supplemental-nutrition-assistance-program", needle: "supplemental nutrition assistance program" },
-      { label: "TANF", url: "https://acf.gov/ofa/programs/temporary-assistance-needy-families-tanf", needle: "temporary assistance for needy families" },
-      { label: "SSI", url: "https://www.ssa.gov/ssi", needle: "supplemental security income" },
-      { label: "CHIP", url: "https://www.healthcare.gov/medicaid-chip/childrens-health-insurance-program/", needle: "children's health insurance program" },
-      { label: "Medicaid", url: "https://www.hhs.gov/answers/medicare-and-medicaid/what-is-the-difference-between-medicare-medicaid/index.html", needle: "medicaid" },
-      { label: "HUD Public Housing", url: "https://www.hud.gov/helping-americans/public-housing", needle: "hud public housing" },
-      { label: "Section 8 vouchers", url: "https://www.hud.gov/helping-americans/housing-choice-vouchers-tenants", needle: "section 8" },
-      { label: "Social Security benefits", url: "https://www.ssa.gov/benefits", needle: "social security benefits" },
-      { label: "Head Start", url: "https://headstart.gov/", needle: "head start" },
-      { label: "Title X", url: "https://opa.hhs.gov/grant-programs/title-x-service-grants", needle: "title x" },
-      { label: "K–12 schools", url: "https://www.ed.gov/sites/ed/files/policy/rights/guid/unaccompanied-children.pdf", needle: "k–12 schools" },
-      { label: "Plyler v. Doe", url: "https://supreme.justia.com/cases/federal/us/457/202/", needle: "plyler v. doe" },
-      { label: "Disaster relief", url: "https://www.usa.gov/disaster-financial-help", needle: "disaster relief" },
-      { label: "8 U.S.C. § 1641", url: "https://www.law.cornell.edu/uscode/text/8/1641", needle: "8 u.s.c. § 1641" },
-      { label: "8 U.S.C. § 1613", url: "https://www.law.cornell.edu/uscode/text/8/1613", needle: "8 u.s.c. § 1613" },
-      { label: "Nonimmigrant visas", url: "https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/all-visa-categories.html", needle: "nonimmigrant visas" },
-      { label: "H.R. 1", url: "https://www.congress.gov/bill/119th-congress/house-bill/1/text", needle: "one big beautiful bill act" },
-      { label: "Child Tax Credit", url: "https://www.irs.gov/credits-deductions/individuals/child-tax-credit", needle: "child tax credit" },
-      { label: "Earned Income Tax Credit", url: "https://www.irs.gov/credits-deductions/individuals/earned-income-tax-credit-eitc", needle: "earned income tax credit" },
-      { label: "New York v. U.S. Department of Justice", url: "https://www.courtlistener.com/docket/70869382/state-of-new-york-v-us-department-of-justice/", needle: "new york v. u.s. department of justice" }
-    ];
-    let sheetRequest = null;
-    let passageEls = [];
-    let passageIndex = 0;
-    let currentLines = [];
-    let passageFractions = [];
-    let askToken = 0;
-
-    function loadSheet() {
-      if (!sheetRequest) {
-        sheetRequest = fetch("fact-sheet.txt").then(response => {
-          if (!response.ok) throw new Error("missing");
-          return response.text();
-        });
-      }
-      return sheetRequest;
-    }
-
-    function plain(value) {
-      return value.toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim();
-    }
-
-    function words(value) {
-      return plain(value).replace(/[^a-z0-9]+/g, " ").split(" ").filter(word => word.length > 2 && !stop.has(word));
-    }
-
-    function related(left, right) {
-      if (left === right) return true;
-      if (left.length < 5 || right.length < 5) return false;
-      return left.startsWith(right) || right.startsWith(left);
-    }
-
-    function asksAboutSchool(question) {
-      return /\b(schools?|k-12|k12|k–12|education|plyler|plyer|public school)\b/i.test(question);
-    }
-
-    function isCutOff(quote) {
-      return /(?:including|include|includes|such as)\s*:?\s*$/i.test(quote.trim());
-    }
-
-    function statesSchoolRule(quote) {
-      return /k[-–]12|public schools?|public education|\bplyler\b|\bplyer\b/i.test(quote);
-    }
-
-    function isIneligibilityOpener(quote) {
-      return /not eligible for most federal public benefits/i.test(quote) && !statesSchoolRule(quote);
-    }
-
-    const namedStatuses = [
-      { id: "refugee", re: /\brefugees?\b/i, phrase: "refugees" },
-      { id: "tps", re: /\btemporary protected status\b|\btps\b/i, phrase: "people with temporary protected status" },
-      { id: "asylee", re: /\basylees?\b|\basylum\b/i, phrase: "asylees" },
-      { id: "overstay", re: /\b(?:visa\s+)?overstays?\b/i, phrase: "people who overstay a visa" },
-      { id: "lpr", re: /\blawful permanent residents?\b|\bgreen cards?\b|\bgreen card holders?\b/i, phrase: "lawful permanent residents" }
-    ];
-    const weakTopic = new Set("benefits benefit federal federally immigrants immigrant public programs program status eligible eligibility".split(" "));
-
-    function askedNamedStatuses(question) {
-      return namedStatuses.filter(status => status.re.test(question));
-    }
-
-    function topicTerms(question, asked) {
-      let remaining = " " + plain(question) + " ";
-      asked.forEach(status => {
-        remaining = remaining.replace(status.re, " ");
-      });
-      const base = words(remaining).filter(word => !weakTopic.has(word));
-      const extra = [];
-      const normalized = plain(question);
-      senses.forEach(group => {
-        if (group[0] === "federal" || group[0] === "undocumented" || group[0] === "refugee" || group[0] === "asylee") return;
-        const hit = group.some(term => normalized.includes(term) || base.some(word => related(word, term.replace(/[^a-z0-9]+/g, ""))));
-        if (hit) group.forEach(term => extra.push(term));
-      });
-      return base.concat(extra);
-    }
-
-    function joinOxford(items) {
-      if (items.length <= 1) return items[0] || "";
-      if (items.length === 2) return items[0] + " and " + items[1];
-      return items.slice(0, -1).join(", ") + ", and " + items[items.length - 1];
-    }
-
-    function questionTerms(question) {
-      const base = words(question);
-      const extra = [];
-      const normalized = plain(question);
-      senses.forEach(group => {
-        const hit = group.some(term => normalized.includes(term) || base.some(word => related(word, term.replace(/[^a-z0-9]+/g, ""))));
-        if (hit) group.forEach(term => extra.push(term));
-      });
-      return base.concat(extra);
-    }
-
-    function termHits(passage, terms) {
-      const passageWords = words(passage);
-      const seen = new Set();
-      let count = 0;
-      terms.forEach(term => {
-        const key = term.replace(/[^a-z0-9]+/g, "");
-        if (!key || seen.has(key)) return;
-        const parts = term.split(/[^a-z0-9]+/).filter(Boolean);
-        const matched = parts.every(part => passageWords.some(item => related(item, part) || item === part));
-        if (matched || plain(passage).includes(plain(term))) {
-          seen.add(key);
-          count += 1;
-        }
-      });
-      return count;
-    }
-
-    function sentencesOf(line) {
-      const trimmed = line.trim();
-      const parts = trimmed.split(/(?<=[.?!])\s+(?=[A-Z“"])/).map(part => part.trim()).filter(Boolean);
-      const merged = [];
-      parts.forEach(part => {
-        const previous = merged[merged.length - 1] || "";
-        if (previous && /(?:^|\s)(?:[A-Z]|v|vs|No|Mr|Ms|Mrs|Dr|St|e\.g|i\.e)\.\s*$/.test(previous)) {
-          merged[merged.length - 1] = previous + " " + part;
-          return;
-        }
-        merged.push(part);
-      });
-      return merged.length ? merged : [trimmed];
-    }
-
-    function quotesIn(sectionText) {
-      const quotes = [];
-      let intro = "";
-      sectionText.split("\n").forEach(line => {
-        const trimmed = line.trim();
-        if (!trimmed) return;
-        if (trimmed.startsWith("- ")) {
-          const item = trimmed.slice(2).trim();
-          quotes.push(intro && isCutOff(intro) ? intro.replace(/\s+$/, "") + " " + item : item);
-          return;
-        }
-        const parts = sentencesOf(trimmed);
-        parts.forEach(part => {
-          if (part && !isCutOff(part)) quotes.push(part);
-        });
-        intro = parts[parts.length - 1] || "";
-        if (isCutOff(intro) && parts.length > 1) intro = parts[parts.length - 2] + " " + intro;
-      });
-      return quotes;
-    }
-
-    function isHeading(line) {
-      const trimmed = line.trim();
-      if (!trimmed || trimmed.startsWith("- ") || trimmed.startsWith("[")) return false;
-      if (trimmed.endsWith("?")) return true;
-      return trimmed.length < 60 && !/[.!;]$/.test(trimmed);
-    }
-
-    function sectionsOf(text) {
-      const sections = [];
-      let heading = "";
-      let lines = [];
-      function push() {
-        if (!heading && !lines.length) return;
-        sections.push([heading].concat(lines).filter(Boolean).join("\n"));
-      }
-      text.split("\n").forEach(line => {
-        const trimmed = line.trim();
-        if (!trimmed || trimmed === "-") return;
-        if (/^\[\d+\]/.test(trimmed)) {
-          push();
-          heading = "";
-          lines = [];
-          sections.push(trimmed);
-          return;
-        }
-        if (isHeading(trimmed)) {
-          push();
-          heading = trimmed;
-          lines = [];
-          return;
-        }
-        lines.push(trimmed);
-      });
-      push();
-      return sections;
-    }
-
-    function footnoteFor(text, quote) {
-      const marker = quote.match(/\[(\d)\]/);
-      if (!marker) return "";
-      const line = text.split("\n").find(item => item.trim().startsWith("[" + marker[1] + "]"));
-      return line ? line.trim() : "";
-    }
-
-    function hasNeedle(blob, needle) {
-      const escaped = plain(needle).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      return new RegExp("(?:^|[^a-z0-9])" + escaped + "(?:$|[^a-z0-9])", "i").test(plain(blob));
-    }
-
-    function linksFor(blob) {
-      return citations.filter(item => hasNeedle(blob, item.needle)).slice(0, 4);
-    }
-
-    function schoolSummary() {
-      return "Access to public K–12 schools remains available regardless of immigration status. Under the Supreme Court’s ruling in Plyler v. Doe, states and localities cannot deny children access to K–12 public education on the basis of citizenship, nationality, or immigration status.";
-    }
-
-    function schoolPassage(text) {
-      const lines = text.split("\n").map(line => line.trim()).filter(Boolean);
-      const lead = lines.find(line => /remain generally available regardless of immigration status/i.test(line));
-      const item = lines.find(line => /access to public k[-–]12 schools/i.test(line));
-      const note = lines.find(line => /^\[3\]/.test(line)) || "";
-      if (!lead || !item) return null;
-      return { quote: lead.replace(/\s+$/, "") + " " + item.replace(/^- /, ""), footnote: note };
-    }
-
-    function summarize(quote) {
-      let text = quote.replace(/\s+/g, " ").replace(/^Generally, no\.\s+/i, "").replace(/including:\s+/gi, "including ").trim();
-      text = text.replace(/\s*\[\d+\]/g, "");
-      const sentences = sentencesOf(text).filter(sentence => sentence.length > 40 && !isCutOff(sentence));
-      const chosen = (sentences.length ? sentences : [text]).slice(0, 2).map(sentence => {
-        const cleaned = sentence.trim();
-        return /[.!?]$/.test(cleaned) ? cleaned : cleaned + ".";
-      });
-      return chosen.join(" ");
-    }
-
-    function firstSentence(quote) {
-      const text = quote.replace(/\s+/g, " ").replace(/\s*\[\d+\]/g, "").trim();
-      const sentences = sentencesOf(text).filter(sentence => sentence.length > 40 && !isCutOff(sentence));
-      const chosen = (sentences[0] || text).trim();
-      return /[.!?]$/.test(chosen) ? chosen : chosen + ".";
-    }
-
-    function statusLead(asked, section, quote) {
-      const present = asked.filter(status => status.re.test(section));
-      if (!present.length || present.every(status => status.re.test(quote))) return "";
-      if (!/qualified immigrants/i.test(section) || !/such as/i.test(section)) return "";
-      return "Qualified immigrants include " + joinOxford(present.map(status => status.phrase)) + ". ";
-    }
-
-    function statusBullets(section, asked) {
-      return section.split("\n").map(line => line.trim()).filter(line => {
-        return line.startsWith("- ") && asked.some(status => status.re.test(line));
-      });
-    }
-
-    function linesForQuote(section, quote, asked) {
-      const covered = linesCoveredBy(section, [quote]);
-      const wanted = new Set(statusBullets(section, asked).concat(covered));
-      return section.split("\n").map(line => line.trim()).filter(line => wanted.has(line));
-    }
-
-    function statusAnswer(text, question, asked) {
-      const terms = topicTerms(question, asked);
-      let best = null;
-      function consider(section, quote, score) {
-        if (!best || score > best.score || (score === best.score && quote.length < best.quote.length)) {
-          best = { section: section, quote: quote, score: score };
-        }
-      }
-      sectionsOf(text).forEach(section => {
-        if (!asked.some(status => status.re.test(section))) return;
-        quotesIn(section).forEach(quote => {
-          if (quote.trim().endsWith("?")) return;
-          if (isIneligibilityOpener(quote)) return;
-          const hits = termHits(quote, terms);
-          if (!hits) return;
-          const direct = /qualified immigrants/i.test(section) && /may qualify|these categories/i.test(quote) ? 18 : 0;
-          const namesStatus = asked.some(status => status.re.test(quote)) ? 4 : 0;
-          consider(section, quote, hits * 12 + direct + namesStatus + (quote.length < 420 ? 1 : 0));
-        });
-      });
-      if (!best) {
-        sectionsOf(text).forEach(section => {
-          if (!asked.some(status => status.re.test(section))) return;
-          quotesIn(section).forEach(quote => {
-            if (quote.trim().endsWith("?") || isIneligibilityOpener(quote) || isCutOff(quote) || quote.length < 80) return;
-            const qualified = /qualified immigrants/i.test(section) && /may qualify|these categories/i.test(quote);
-            consider(section, quote, qualified ? 2 : 1);
-          });
-        });
-      }
-      if (!best) return null;
-      const passages = linesForQuote(best.section, best.quote, asked);
-      const footnote = footnoteFor(text, best.quote);
-      return {
-        summary: (statusLead(asked, best.section, best.quote) + firstSentence(best.quote)).trim(),
-        links: linksFor(best.quote + " " + footnote),
-        passages: passages
-      };
-    }
-
-    function sheetLines(text) {
-      return text.split("\n").map(line => line.trim()).filter(Boolean);
-    }
-
-    function schoolLines(text) {
-      const lines = sheetLines(text);
-      const lead = lines.find(line => /remain generally available regardless of immigration status/i.test(line));
-      const item = lines.find(line => /^- Access to public k[-–]12 schools/i.test(line));
-      const note = lines.find(line => /^\[3\]/.test(line) && /plyler/i.test(line));
-      return [lead, item, note].filter(Boolean);
-    }
-
-    function linesCoveredBy(text, quotes) {
-      const lines = sheetLines(text);
-      const chosen = [];
-      quotes.forEach(quote => {
-        const normalizedQuote = plain(quote);
-        lines.forEach(line => {
-          const body = plain(line.replace(/^- /, ""));
-          if (body.length < 24) return;
-          if (normalizedQuote.includes(body) || body.includes(normalizedQuote)) {
-            if (!chosen.includes(line)) chosen.push(line);
-          }
-        });
-      });
-      return chosen;
-    }
-
-    function rankedQuotes(text, question) {
-      const terms = questionTerms(question);
-      const ranked = [];
-      sectionsOf(text).forEach(section => {
-        quotesIn(section).forEach(quote => {
-          if (quote.trim().endsWith("?")) return;
-          if (isIneligibilityOpener(quote) && (asksAboutSchool(question) || askedNamedStatuses(question).length)) return;
-          const own = termHits(quote, words(question));
-          const expanded = termHits(quote, terms);
-          if (!own && !expanded) return;
-          const specificity = asksAboutSchool(question) && statesSchoolRule(quote) ? 40 : 0;
-          const score = specificity + own * 12 + Math.max(0, expanded - own) * 3 + (quote.length < 420 ? 1 : 0);
-          ranked.push({ quote: quote, score: score });
-        });
-      });
-      ranked.sort((left, right) => right.score - left.score || left.quote.length - right.quote.length);
-      return ranked;
-    }
-
-    function passagesFor(text, question) {
-      if (asksAboutSchool(question)) {
-        const lines = schoolLines(text);
-        if (lines.length) return lines;
-      }
-      const ranked = rankedQuotes(text, question);
-      if (!ranked.length) return [];
-      const best = ranked[0].score;
-      const quotes = ranked.filter(item => item.score >= best * 0.72 && item.score >= 12).slice(0, 4).map(item => item.quote);
-      return linesCoveredBy(text, quotes.length ? quotes : [ranked[0].quote]);
-    }
-
-    function answerQuestion(text, question) {
-      if (asksAboutSchool(question) && schoolPassage(text)) {
-        const school = schoolPassage(text);
-        return { summary: schoolSummary(), links: linksFor(school.quote + " " + school.footnote), passages: schoolLines(text) };
-      }
-      const asked = askedNamedStatuses(question);
-      if (asked.length) {
-        const found = statusAnswer(text, question, asked);
-        if (found && found.passages.length) return found;
-        return { summary: "Nothing in the fact sheet matches that question.", links: [], passages: [] };
-      }
-      const passages = passagesFor(text, question);
-      if (!passages.length) return { summary: "Nothing in the fact sheet matches that question.", links: [], passages: [] };
-      const footnote = footnoteFor(text, passages[0]);
-      return { summary: summarize(passages[0]), links: linksFor(passages[0] + " " + footnote), passages: passages };
-    }
-
-    const answer = document.querySelector(".answer");
-    const show = document.querySelector("#show-section");
-    const sources = document.querySelector(".key-links");
-    const questionInput = document.querySelector("#question");
-    const nav = document.querySelector(".passage-nav");
-    const passageCount = document.querySelector("#passage-count");
-    const sheetText = document.querySelector("#sheet-text");
-    const locator = document.querySelector("#locator");
-    const embed = document.querySelector("#sheet");
-    const articleUrl = "https://forumtogether.org/article/fact-sheet-immigrants-and-public-benefits-in-2026/";
-
-    function renderLines(lines) {
-      sheetText.replaceChildren();
-      let list = null;
-      lines.forEach(line => {
-        const item = line.startsWith("- ");
-        const body = item ? line.slice(2).trim() : line;
-        const el = document.createElement(item ? "li" : (isHeading(line) ? "h2" : "p"));
-        el.textContent = body;
-        el.dataset.plain = plain(body);
-        if (item) {
-          if (!list) {
-            list = document.createElement("ul");
-            sheetText.append(list);
-          }
-          list.append(el);
-        } else {
-          list = null;
-          sheetText.append(el);
-        }
-      });
-    }
-
-    function lineFractions(text, lines) {
-      let cursor = 0;
-      return lines.map(line => {
-        const body = line.replace(/^- /, "");
-        let at = text.indexOf(line, cursor);
-        let length = line.length;
-        if (at < 0) {
-          at = text.indexOf(body, cursor);
-          length = body.length;
-        }
-        if (at < 0) {
-          at = text.indexOf(body);
-          length = body.length;
-        }
-        if (at < 0 || !text.length) return 0;
-        cursor = at + Math.max(length, 1);
-        return (at + length / 2) / text.length;
-      });
-    }
-
-    function startingIndex(lines) {
-      const schoolHit = lines.findIndex(line => /k[-–]12 schools/i.test(line));
-      if (schoolHit >= 0) return schoolHit;
-      const housingHit = lines.findIndex(line => /\bhousing\b/i.test(line));
-      if (housingHit >= 0) return housingHit;
-      return 0;
-    }
-
-    function fragmentPhrase(line) {
-      const body = line.replace(/^- /, "").replace(/\s*\[\d+\]/g, "").replace(/\s+/g, " ").trim();
-      if (body.length <= 80) return body;
-      const words = body.split(" ");
-      let phrase = "";
-      for (let i = 0; i < words.length; i += 1) {
-        const next = phrase ? phrase + " " + words[i] : words[i];
-        if (next.length > 80 && phrase) break;
-        phrase = next;
-      }
-      return phrase.replace(/[,:;]+$/, "");
-    }
-
-    function passageUrl(line) {
-      if (!line) return articleUrl;
-      return articleUrl + "#:~:text=" + encodeURIComponent(fragmentPhrase(line));
-    }
-
-    function showInFrame(index) {
-      const line = currentLines.length ? currentLines[(index + currentLines.length) % currentLines.length] : "";
-      const next = passageUrl(line);
-      if (embed.src !== next) embed.src = next;
-    }
-
-    function articleChrome(width) {
-      if (width < 720) return 490;
-      return Math.round(530 + Math.max(0, width - 800) * 0.05);
-    }
-
-    function placeArrow(index) {
-      if (!passageFractions.length) {
-        locator.hidden = true;
-        return;
-      }
-      const fraction = passageFractions[(index + passageFractions.length) % passageFractions.length];
-      const frame = locator.parentElement;
-      const height = frame.clientHeight;
-      if (!height) return;
-      const arrow = 64;
-      const limit = height - arrow / 2;
-      const start = Math.min(articleChrome(frame.clientWidth), limit);
-      const y = start + fraction * Math.max(0, limit - start);
-      locator.style.top = Math.min(limit, Math.max(arrow / 2, y)) + "px";
-      locator.hidden = false;
-    }
-
-    function clearHighlights() {
-      sheetText.replaceChildren();
-      sheetText.hidden = true;
-      passageEls = [];
-      passageIndex = 0;
-      currentLines = [];
-      passageFractions = [];
-      locator.hidden = true;
-      nav.hidden = true;
-      passageCount.textContent = "";
-    }
-
-    function revealLines(lines) {
-      if (!lines.length) return;
-      renderLines(lines);
-      sheetText.hidden = false;
-      passageEls = [...sheetText.querySelectorAll("[data-plain]")];
-      focusPassage(startingIndex(lines));
-    }
-
-    function focusPassage(index) {
-      const count = passageEls.length || passageFractions.length;
-      if (!count) return;
-      passageIndex = (index + count) % count;
-      if (passageEls.length) {
-        passageEls.forEach(el => el.classList.add("hit"));
-        passageEls.forEach(el => el.classList.remove("current"));
-        const current = passageEls[passageIndex];
-        current.classList.add("current");
-        current.scrollIntoView({ block: "center", behavior: "smooth" });
-        passageCount.textContent = (passageIndex + 1) + " of " + passageEls.length;
-        nav.hidden = passageEls.length < 2;
-      }
-      placeArrow(passageIndex);
-      showInFrame(passageIndex);
-    }
-
-    function resetAnswer() {
-      askToken += 1;
-      questionInput.value = "";
-      answer.textContent = "";
-      sources.replaceChildren();
-      sources.hidden = true;
-      show.hidden = true;
-      clearHighlights();
-      if (embed.src !== articleUrl) embed.src = articleUrl;
-    }
-
-    document.querySelector("#ask-form").addEventListener("submit", async event => {
-      event.preventDefault();
-      const token = ++askToken;
-      const question = questionInput.value.trim();
-      answer.replaceChildren();
-      sources.replaceChildren();
-      sources.hidden = true;
-      show.hidden = true;
-      clearHighlights();
-      if (!question) {
-        answer.textContent = "Type a question about this page.";
-        return;
-      }
-      let sheet = "";
-      try {
-        sheet = await loadSheet();
-      } catch (error) {
-        if (token !== askToken) return;
-        answer.textContent = "The fact sheet text on this page could not be read.";
-        return;
-      }
-      if (token !== askToken) return;
-      const found = answerQuestion(sheet, question);
-      answer.textContent = found.summary;
-      currentLines = found.passages;
-      passageFractions = lineFractions(sheet, currentLines);
-      passageIndex = currentLines.length ? startingIndex(currentLines) : 0;
-      placeArrow(passageIndex);
-      if (currentLines.length) showInFrame(passageIndex);
-      else if (embed.src !== articleUrl) embed.src = articleUrl;
-      show.hidden = currentLines.length === 0;
-      found.links.forEach(link => {
-        const item = document.createElement("li");
-        const anchor = document.createElement("a");
-        anchor.href = link.url;
-        anchor.target = "_blank";
-        anchor.rel = "noopener noreferrer";
-        anchor.textContent = link.label;
-        item.append(anchor);
-        sources.append(item);
-      });
-      sources.hidden = found.links.length === 0;
-    });
-
-    show.addEventListener("click", () => revealLines(currentLines));
-
-    document.querySelector("#prev").addEventListener("click", () => focusPassage(passageIndex - 1));
-    document.querySelector("#next").addEventListener("click", () => focusPassage(passageIndex + 1));
-    document.querySelector("#clear").addEventListener("click", resetAnswer);
-
-    new ResizeObserver(() => {
-      if (!locator.hidden && passageFractions.length) placeArrow(passageIndex);
-    }).observe(locator.parentElement);
-  </script>
+  <main class="slides">
+    <figure>
+      <img src="01.png" width="1080" height="1350" alt="Who can get what? A guide comparing rules through 2024 with what changed in 2025–26, for green card holders, refugees and asylees, temporary visas, DACA recipients, mixed-status families, and undocumented workers.">
+    </figure>
+    <figure>
+      <img src="02.png" width="1080" height="1350" loading="lazy" alt="The rules of the game, then and now. Who counts as a qualified immigrant, what the five-year bar and public charge rules were through 2024, and what stayed the same or changed in 2025–26.">
+    </figure>
+    <figure>
+      <img src="03.png" width="1080" height="1350" loading="lazy" alt="The long-term green card holder. Safety-net, Medicare, ACA, and tax-credit eligibility stayed the same. What changed is the public charge risk for relatives they sponsor.">
+    </figure>
+    <figure>
+      <img src="04.png" width="1080" height="1350" loading="lazy" alt="The recently arrived green card holder. The five-year wait for SNAP, Medicaid, CHIP, TANF, and SSI dates to 1996 and did not change. Public charge discretion for relatives they sponsor did.">
+    </figure>
+    <figure>
+      <img src="05.png" width="1080" height="1350" loading="lazy" alt="The humanitarian arrival: refugees, asylees, and Afghan or Iraqi Special Immigrant Visa holders. SNAP, Medicaid, CHIP, and ACA eligibility narrowed for people without a green card. Work, a Social Security number, and tax credits did not change.">
+    </figure>
+    <figure>
+      <img src="06.png" width="1080" height="1350" loading="lazy" alt="The high-skilled temporary visa holder on an H-1B, L-1, or F-1. Still barred from the federal safety net. Marketplace subsidies narrow mainly to green card holders from 2027.">
+    </figure>
+    <figure>
+      <img src="07.png" width="1080" height="1350" loading="lazy" alt="The DACA recipient. Still barred from SNAP, Medicaid, TANF, SSI, and HUD. A brief ACA marketplace window was closed by a 2025 rule. Tax credits and state programs did not change.">
+    </figure>
+    <figure>
+      <img src="08.png" width="1080" height="1350" loading="lazy" alt="The mixed-status family. Citizen children’s Medicaid, SNAP, and WIC eligibility did not change. The Child Tax Credit now needs a parent’s Social Security number. Family benefit use can be weighed for green-card applicants.">
+    </figure>
+    <figure>
+      <img src="09.png" width="1080" height="1350" loading="lazy" alt="The single undocumented worker. Federal safety-net benefits were already barred. Emergency Medicaid, K–12, and disaster aid stay open. Limits on health centers, Title X, and Head Start were vacated in court.">
+    </figure>
+    <figure>
+      <img src="10.png" width="1080" height="1350" loading="lazy" alt="Four tiers of access. Programs open to everyone did not change. Earned and tax-linked benefits, the federal safety net, and community programs are where 2025–26 changed the rules.">
+    </figure>
+    <figure>
+      <img src="11.png" width="1080" height="1350" loading="lazy" alt="All seven situations, from 2024 to 2026. A comparison of SNAP or Medicaid, the Child Tax Credit, and the verdict for each group.">
+    </figure>
+    <figure>
+      <img src="12.png" width="1080" height="1350" loading="lazy" alt="What was true, and what changed. A timeline from the 1996 welfare law through the 2025–26 cuts, the public charge rule, and the court action.">
+    </figure>
+  </main>
 </body>
 </html>
