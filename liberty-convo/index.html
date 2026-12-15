@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Liberty Convo (Fall 2026)</title>
+  <link rel="icon" href="/favicon.jpg">
+  <link rel="stylesheet" href="/site.css">
+  <style>
+    html, body { margin: 0; background: #1c1c1a; color: #f3eee4; }
+    body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+    .slide-progress {
+      position: sticky;
+      top: var(--header-h, 3.8rem);
+      z-index: 4;
+      display: flex;
+      gap: 0.45rem;
+      margin: 0;
+      padding: 0.4rem 0.7rem 0.45rem;
+      overflow-x: auto;
+      background: #1c1c1a;
+      border-bottom: 1px solid rgba(243, 238, 228, 0.28);
+    }
+    .slide-progress a {
+      flex: 1 0 6.6rem;
+      max-width: 8.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.22rem;
+      color: #f3eee4;
+      text-decoration: none;
+      font-size: 0.72rem;
+      line-height: 1.2;
+      opacity: 0.62;
+    }
+    .slide-progress img {
+      display: block;
+      width: 100%;
+      height: 2.35rem;
+      object-fit: cover;
+      object-position: center;
+      background: #fff;
+      box-shadow: inset 0 0 0 1px rgba(243, 238, 228, 0.2);
+    }
+    .slide-progress a[aria-current="true"] {
+      opacity: 1;
+      font-weight: 650;
+    }
+    .slide-progress a[aria-current="true"] img {
+      box-shadow: 0 0 0 2px #f3eee4;
+    }
+    .slides { margin: 0; padding: 0.75rem 0 0; }
+    .slides figure {
+      margin: 0 0 1.25rem;
+      scroll-margin-top: calc(var(--chrome, 8rem) + 0.5rem);
+    }
+    .slides figure img {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: min(90dvh, calc(100dvh - var(--chrome, 8rem) - 10dvh));
+      margin: 0 auto;
+    }
+    .sources {
+      max-width: 40rem;
+      margin: 0 auto;
+      padding: 0.5rem 1.25rem 3rem;
+      font-size: 1.05rem;
+      line-height: 1.45;
+    }
+    .sources p { margin: 0 0 0.85rem; }
+    .sources a { color: #f3eee4; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="home" href="/" aria-label="Home">
+      <span class="home-house">
+        <svg class="home-icon" viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M24 2.5 3.5 18.5h6.2V45.5h28.6V18.5H44.5Z" fill="none" stroke="#f3eee4" stroke-width="2.6" stroke-linejoin="round"/>
+        </svg>
+        <span class="home-room"><img src="/favicon.jpg" alt="" width="1024" height="1024"></span>
+      </span>
+    </a>
+    <nav aria-label="Projects">
+      <a href="/undocumented-benefits/">Immigrants and public benefits</a>
+      <a href="/housing/">Housing</a>
+      <a href="/nova-basketball/">NoVA Basketball Recruitment</a>
+      <a href="/muslims-in-america/">Muslims in America</a>
+      <a href="/dsa/">Democratic Socialists of America (DSA)</a>
+      <a href="/liberty-convo/" aria-current="page">Liberty Convo (Fall 2026)</a>
+    </nav>
+  </header>
+  <nav class="slide-progress" aria-label="Slides">
+    <a href="#the-semester" aria-current="true"><img src="01.png" alt="" width="2160" height="2700"><span>The semester</span></a>
+    <a href="#big-themes"><img src="02.png" alt="" width="2160" height="2700"><span>Big themes</span></a>
+    <a href="#what-to-do"><img src="03.png" alt="" width="2160" height="2700"><span>What to do</span></a>
+    <a href="#about-god"><img src="04.png" alt="" width="2160" height="2700"><span>About God</span></a>
+    <a href="#about-themselves"><img src="05.png" alt="" width="2160" height="2700"><span>About themselves</span></a>
+    <a href="#doctrine"><img src="06.png" alt="" width="2160" height="2700"><span>Doctrine</span></a>
+    <a href="#scripture"><img src="07.png" alt="" width="2160" height="2700"><span>Scripture</span></a>
+    <a href="#work"><img src="08.png" alt="" width="2160" height="2700"><span>Work</span></a>
+    <a href="#politics"><img src="09.png" alt="" width="2160" height="2700"><span>Politics</span></a>
+    <a href="#what-critics-expect"><img src="10.png" alt="" width="2160" height="2700"><span>What critics expect</span></a>
+    <a href="#what-was-missing"><img src="11.png" alt="" width="2160" height="2700"><span>What was missing</span></a>
+    <a href="#neo-evangelical"><img src="12.png" alt="" width="2160" height="2700"><span>Neo-evangelical</span></a>
+    <a href="#progressive"><img src="13.png" alt="" width="2160" height="2700"><span>Progressive</span></a>
+  </nav>
+  <main class="slides">
+    <figure id="the-semester">
+      <img src="01.png" width="2160" height="2700" alt="What a Liberty student heard at Convo this semester: 28 Convos, 16 hours of speakers, and 139,442 words. God, people, life, Jesus, and Lord were said most. The one-breath message runs from God’s love and control through purpose, distraction, work as service, prayer, Scripture, and a Christian America.">
+    </figure>
+    <figure id="big-themes">
+      <img src="02.png" width="2160" height="2700" loading="lazy" alt="The big themes Liberty students heard: purpose and identity came up most often, ahead of digital life, suffering, America, courage, prayer, community, confession, family, missions, worship, and unity.">
+    </figure>
+    <figure id="what-to-do">
+      <img src="03.png" width="2160" height="2700" loading="lazy" alt="What Liberty students were told to do. Pray and seek God first led, then take action now, be a light, persevere, and choose to trust and fear God.">
+    </figure>
+    <figure id="about-god">
+      <img src="04.png" width="2160" height="2700" loading="lazy" alt="What they were told about God: above all that God loves them, and also that he is holy and expects obedience. Comforting descriptions outnumber challenging ones.">
+    </figure>
+    <figure id="about-themselves">
+      <img src="05.png" width="2160" height="2700" loading="lazy" alt="What they were told about themselves: called leaders and made for more, and warned they are distracted, anxious, and a target for lies.">
+    </figure>
+    <figure id="doctrine">
+      <img src="06.png" width="2160" height="2700" loading="lazy" alt="What doctrine they heard. The gospel basics came through, including grace, heaven, sin, Scripture, the image of God, and the Trinity. Doctrines Christians debate were almost never taught.">
+    </figure>
+    <figure id="scripture">
+      <img src="07.png" width="2160" height="2700" loading="lazy" alt="What scripture they heard: 127 Bible references across 28 Convos, from 32 books. Genesis, Psalms, and Matthew were cited most.">
+    </figure>
+    <figure id="work">
+      <img src="08.png" width="2160" height="2700" loading="lazy" alt="What they heard about work and careers: 171 passages in 19 of 28 Convos. The most common message is that a career is not an identity, and that work is service and worship.">
+    </figure>
+    <figure id="politics">
+      <img src="09.png" width="2160" height="2700" loading="lazy" alt="What they heard about politics. 104 of 126 political passages came from just 5 of 28 Convos, and most of that language leaned right.">
+    </figure>
+    <figure id="what-critics-expect">
+      <img src="10.png" width="2160" height="2700" loading="lazy" alt="What critics expect, and what students heard. Most of the worst assumptions never showed up. Grace, God’s love, purpose, and identity came up far more often.">
+    </figure>
+    <figure id="what-was-missing">
+      <img src="11.png" width="2160" height="2700" loading="lazy" alt="Classic emphases they didn’t hear. The talks were evangelical, but emphases on how to read the Bible, the church and power, and faith in public life were almost entirely silent.">
+    </figure>
+    <figure id="neo-evangelical">
+      <img src="12.png" width="2160" height="2700" loading="lazy" alt="Neo-evangelical emphases Liberty students never heard. Only 1 of 28 Convos touched any of these, in a single sentence, and one was opposed instead.">
+    </figure>
+    <figure id="progressive">
+      <img src="13.png" width="2160" height="2700" loading="lazy" alt="Progressive evangelical emphases Liberty students never heard. Not one of 28 Convos taught any of these, and several were rejected or mocked instead.">
+    </figure>
+  </main>
+  <section class="sources">
+    <p>The featured talks are on Liberty University’s YouTube channel, which streams Convocation. The Fall 2026 lineup is on the official schedule page.</p>
+    <p><a href="https://www.youtube.com/@libertyuniversity">Liberty University on YouTube</a></p>
+    <p><a href="https://www.liberty.edu/osd/lu-stages/convocation/schedule/">Convocation schedule</a></p>
+  </section>
+  <script>
+    var header = document.querySelector(".site-header");
+    var bar = document.querySelector(".slide-progress");
+    var figures = Array.prototype.slice.call(document.querySelectorAll(".slides figure"));
+    var links = Array.prototype.slice.call(bar.querySelectorAll("a"));
+    var current = 0;
+
+    function measure() {
+      var headerH = header.offsetHeight;
+      var chrome = headerH + bar.offsetHeight;
+      document.documentElement.style.setProperty("--header-h", headerH + "px");
+      document.documentElement.style.setProperty("--chrome", chrome + "px");
+    }
+
+    function setCurrent(index) {
+      if (index < 0 || index >= links.length) return;
+      current = index;
+      links.forEach(function (link, i) {
+        if (i === index) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+      });
+      var link = links[index];
+      var left = link.offsetLeft;
+      var right = left + link.offsetWidth;
+      if (left < bar.scrollLeft || right > bar.scrollLeft + bar.clientWidth) {
+        bar.scrollTo({ left: Math.max(0, left - 12), behavior: "smooth" });
+      }
+    }
+
+    function slideAtBar() {
+      var line = bar.getBoundingClientRect().bottom + 24;
+      var index = 0;
+      figures.forEach(function (figure, i) {
+        if (figure.getBoundingClientRect().top <= line) index = i;
+      });
+      if (index !== current) setCurrent(index);
+    }
+
+    links.forEach(function (link, i) {
+      link.addEventListener("click", function () { setCurrent(i); });
+    });
+
+    measure();
+    slideAtBar();
+    window.addEventListener("resize", function () { measure(); slideAtBar(); });
+    window.addEventListener("scroll", slideAtBar, { passive: true });
+  </script>
+</body>
+</html>
