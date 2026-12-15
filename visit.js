@@ -3,12 +3,12 @@
   if (!note) return;
   var closeButton = note.querySelector(".visit-note-close");
 
-  document.documentElement.style.overflow = "hidden";
-  if (closeButton) closeButton.focus();
+  document.body.style.overflow = "hidden";
+  if (closeButton && closeButton.focus) closeButton.focus({ preventScroll: true });
 
   function dismiss() {
     note.hidden = true;
-    document.documentElement.style.overflow = "";
+    document.body.style.overflow = "";
   }
 
   if (closeButton) closeButton.addEventListener("click", dismiss);
