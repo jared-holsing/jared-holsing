@@ -9,14 +9,60 @@
   <style>
     html, body { margin: 0; background: #1c1c1a; color: #f3eee4; }
     body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
-    .slides { margin: 0; padding: 0 0 1.5rem; }
-    .slides img {
+    .slide-progress {
+      position: sticky;
+      top: var(--header-h, 3.8rem);
+      z-index: 4;
+      display: flex;
+      gap: 0.45rem;
+      margin: 0;
+      padding: 0.4rem 0.7rem 0.45rem;
+      overflow-x: auto;
+      background: #1c1c1a;
+      border-bottom: 1px solid rgba(243, 238, 228, 0.28);
+    }
+    .slide-progress a {
+      flex: 1 0 6.6rem;
+      max-width: 8.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.22rem;
+      color: #f3eee4;
+      text-decoration: none;
+      font-size: 0.72rem;
+      line-height: 1.2;
+      opacity: 0.62;
+    }
+    .slide-progress img {
       display: block;
       width: 100%;
+      height: 2.35rem;
+      object-fit: cover;
+      object-position: center;
+      background: #fff;
+      box-shadow: inset 0 0 0 1px rgba(243, 238, 228, 0.2);
+    }
+    .slide-progress a[aria-current="true"] {
+      opacity: 1;
+      font-weight: 650;
+    }
+    .slide-progress a[aria-current="true"] img {
+      box-shadow: 0 0 0 2px #f3eee4;
+    }
+    .slides { margin: 0; padding: 0.75rem 0 2rem; }
+    .slides figure {
+      margin: 0 0 1.25rem;
+      scroll-margin-top: calc(var(--chrome, 8rem) + 0.5rem);
+    }
+    .slides figure img {
+      display: block;
+      width: auto;
       height: auto;
+      max-width: 100%;
+      max-height: min(90dvh, calc(100dvh - var(--chrome, 8rem) - 10dvh));
+      margin: 0 auto;
       background: #fff;
     }
-    .slides figure { margin: 0 0 0.85rem; }
   </style>
 </head>
 <body>
@@ -35,28 +81,84 @@
       <a href="/nova-basketball/">NoVA Basketball Recruitment</a>
     </nav>
   </header>
+  <nav class="slide-progress" aria-label="Slides">
+    <a href="#whats-left" aria-current="true"><img src="01-intro.png" alt="" width="2560" height="1440"><span>What’s left</span></a>
+    <a href="#where-people-live"><img src="02-where-people-live.png" alt="" width="2560" height="1440"><span>Where people live</span></a>
+    <a href="#most-left-over"><img src="03-most-money.png" alt="" width="2560" height="1440"><span>Most left over</span></a>
+    <a href="#why-regions-are-red"><img src="04-large-regions-red.png" alt="" width="2560" height="1440"><span>Why regions are red</span></a>
+    <a href="#metro-by-metro"><img src="05-metro-pattern.png" alt="" width="2560" height="1440"><span>Metro by metro</span></a>
+    <a href="#largest-centers"><img src="06-largest-centers.png" alt="" width="2560" height="1440"><span>Largest centers</span></a>
+    <a href="#methodology"><img src="07-methodology.png" alt="" width="2560" height="1440"><span>Methodology</span></a>
+  </nav>
   <main class="slides">
-    <figure>
+    <figure id="whats-left">
       <img src="01-intro.png" width="2560" height="1440" alt="County housing affordability, 2024. What’s left after paying the mortgage? A map of every U.S. county colored by how much a typical household has left after a standard mortgage on the median home.">
     </figure>
-    <figure>
+    <figure id="where-people-live">
       <img src="02-where-people-live.png" width="2560" height="1440" loading="lazy" alt="Focus on where people live. Counties with fewer than 10,000 residents are grayed out. Nationally, the typical county leaves about $46,500 after the mortgage, and four leave nothing at all.">
     </figure>
-    <figure>
+    <figure id="most-left-over">
       <img src="03-most-money.png" width="2560" height="1440" loading="lazy" alt="Where the most money is left over. The Washington, D.C. suburbs lead, with a ranked list of the ten regions that have the most income left after the mortgage.">
     </figure>
-    <figure>
+    <figure id="why-regions-are-red">
       <img src="04-large-regions-red.png" width="2560" height="1440" loading="lazy" alt="Why large regions are red. Resort and retirement destinations, places with persistent poverty, housing-stressed big metros, and college towns.">
     </figure>
-    <figure>
+    <figure id="metro-by-metro">
       <img src="05-metro-pattern.png" width="2560" height="1440" loading="lazy" alt="The same pattern, metro by metro. Each metro is the population-weighted average of its counties, with a ranking of the 54 largest metros from most income left over to least.">
     </figure>
-    <figure>
+    <figure id="largest-centers">
       <img src="06-largest-centers.png" width="2560" height="1440" loading="lazy" alt="The 20 largest population centers, up close, from New York down to Portland. A bar beside each circle shows how the region’s residents split across the income-left colors.">
     </figure>
-    <figure>
+    <figure id="methodology">
       <img src="07-methodology.png" width="2560" height="1440" loading="lazy" alt="Methodology and sources for income left after the mortgage, including how the number is built, the caveats, and the other sources.">
     </figure>
   </main>
+  <script>
+    var header = document.querySelector(".site-header");
+    var bar = document.querySelector(".slide-progress");
+    var figures = Array.prototype.slice.call(document.querySelectorAll(".slides figure"));
+    var links = Array.prototype.slice.call(bar.querySelectorAll("a"));
+    var current = 0;
+
+    function measure() {
+      var headerH = header.offsetHeight;
+      var chrome = headerH + bar.offsetHeight;
+      document.documentElement.style.setProperty("--header-h", headerH + "px");
+      document.documentElement.style.setProperty("--chrome", chrome + "px");
+    }
+
+    function setCurrent(index) {
+      if (index < 0 || index >= links.length) return;
+      current = index;
+      links.forEach(function (link, i) {
+        if (i === index) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+      });
+      var link = links[index];
+      var left = link.offsetLeft;
+      var right = left + link.offsetWidth;
+      if (left < bar.scrollLeft || right > bar.scrollLeft + bar.clientWidth) {
+        bar.scrollTo({ left: Math.max(0, left - 12), behavior: "smooth" });
+      }
+    }
+
+    function slideAtBar() {
+      var line = bar.getBoundingClientRect().bottom + 24;
+      var index = 0;
+      figures.forEach(function (figure, i) {
+        if (figure.getBoundingClientRect().top <= line) index = i;
+      });
+      if (index !== current) setCurrent(index);
+    }
+
+    links.forEach(function (link, i) {
+      link.addEventListener("click", function () { setCurrent(i); });
+    });
+
+    measure();
+    slideAtBar();
+    window.addEventListener("resize", function () { measure(); slideAtBar(); });
+    window.addEventListener("scroll", slideAtBar, { passive: true });
+  </script>
 </body>
 </html>
