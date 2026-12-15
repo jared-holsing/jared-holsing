@@ -1,20 +1,15 @@
 (function () {
   var note = document.querySelector(".visit-note");
   if (!note) return;
-  var key = "visit-note:" + location.pathname;
-  try {
-    if (sessionStorage.getItem(key)) return;
-  } catch (e) {}
-
   var closeButton = note.querySelector(".visit-note-close");
+
+  document.documentElement.style.overflow = "hidden";
+  if (closeButton) closeButton.focus();
+
   function dismiss() {
     note.hidden = true;
-    try { sessionStorage.setItem(key, "1"); } catch (e) {}
+    document.documentElement.style.overflow = "";
   }
-
-  note.hidden = false;
-  try { sessionStorage.setItem(key, "1"); } catch (e) {}
-  if (closeButton) closeButton.focus();
 
   if (closeButton) closeButton.addEventListener("click", dismiss);
   document.addEventListener("keydown", function (event) {
