@@ -7,26 +7,48 @@
   <link rel="icon" href="/favicon.jpg">
   <link rel="stylesheet" href="/site.css">
   <style>
-    html, body { margin: 0; background: #1c1c1a; color: #f3eee4; }
-    body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
-    .pinned { position: sticky; top: 0; z-index: 6; }
+    html, body { margin: 0; height: 100%; background: #1c1c1a; color: #f3eee4; }
+    body {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+    .pinned { flex: none; }
     .pinned .site-header { position: static; }
     .source {
       margin: 0;
-      padding: 0.75rem 1.05rem 0.85rem;
+      padding: 0.35rem 1rem;
       background: #f3eee4;
       color: #1c1c1a;
-      font-size: 0.95rem;
-      line-height: 1.45;
+      font-size: 0.82rem;
+      line-height: 1.35;
     }
     .source a { color: #1c1c1a; }
-    .slides { margin: 0; padding: 0.85rem 0 1.5rem; }
-    .slides figure { margin: 0 0 0.85rem; }
+    .slides {
+      flex: 1;
+      min-height: 0;
+      margin: 0;
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      container-type: size;
+    }
+    .slides figure {
+      height: 100cqh;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
     .slides img {
       display: block;
       width: 100%;
-      height: auto;
-      background: #fff;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
     }
   </style>
 </head>
