@@ -103,7 +103,7 @@
 .nav-toggle-icon::before { top: -6px; }
 .nav-toggle-icon::after { top: 6px; }
 
-@media (max-width: 720px) {
+@media (max-width: 720px), (max-height: 500px) and (max-width: 1020px) {
   .nav-toggle {
     display: inline-flex;
     flex: none;
@@ -134,8 +134,11 @@
     right: 0;
     z-index: 2;
     flex-direction: column;
+    flex-wrap: nowrap;
     align-items: stretch;
+    overflow: visible;
     width: auto;
+    min-width: 0;
     margin: 0;
     padding: 0.35rem 0.75rem 0.75rem;
     border-left: 0;
@@ -143,37 +146,41 @@
     box-shadow: 0 14px 28px rgba(0, 0, 0, 0.35);
   }
   .site-header.is-open nav { display: flex; }
-  .site-header nav a { padding: 0.6rem 0.35rem; }
+  .site-header nav a {
+    flex: none;
+    white-space: normal;
+    padding: 0.6rem 0.35rem;
+  }
 }
 
-.titles-toggle { display: none; }
-
-/* Slide pages: a phone in portrait is narrow, and sideways it is short.
-   Keep the desktop header and labeled thumbnails above those sizes. */
-@media (max-height: 500px) and (min-width: 721px) and (max-width: 1020px) {
-  .slide-page .site-header {
-    flex-wrap: nowrap;
-    gap: 0.35rem 0.5rem;
-    padding: 0.22rem max(0.45rem, env(safe-area-inset-right)) 0.22rem max(0.45rem, env(safe-area-inset-left));
-  }
-  .slide-page .site-header nav {
-    width: auto;
-    flex: 1 1 auto;
-    min-width: 0;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    padding-left: 0.55rem;
-    border-left: 1px solid rgba(243, 238, 228, 0.35);
-    scrollbar-width: none;
-  }
-  .slide-page .site-header nav::-webkit-scrollbar { display: none; }
-  .slide-page .site-header nav a {
-    flex: none;
-    white-space: nowrap;
-    font-size: 0.8rem;
-    padding: 0.28rem 0.45rem;
-  }
+.slide-page .slide-progress {
+  display: flex;
+  gap: 0.15rem 0.35rem;
+  align-items: center;
+  margin: 0;
+  padding: 0.28rem 0.55rem;
+  overflow-x: auto;
+  background: #1c1c1a;
+  border-bottom: 1px solid rgba(243, 238, 228, 0.28);
+  scrollbar-width: none;
+}
+.slide-page .slide-progress::-webkit-scrollbar { display: none; }
+.slide-page .slide-progress a {
+  flex: none;
+  max-width: none;
+  display: block;
+  color: #f3eee4;
+  text-decoration: none;
+  font-size: 0.78rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  opacity: 0.62;
+  padding: 0.32rem 0.4rem;
+}
+.slide-page .slide-progress a[aria-current="true"] {
+  opacity: 1;
+  font-weight: 650;
+  box-shadow: inset 0 -2px 0 #f3eee4;
 }
 
 @media (max-width: 720px), (max-height: 500px) and (max-width: 1020px) {
@@ -183,81 +190,7 @@
     line-height: 1.3;
   }
   .slide-page .slide-progress {
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.22rem max(0.4rem, env(safe-area-inset-right)) 0.22rem max(0.4rem, env(safe-area-inset-left));
-    scrollbar-width: none;
-  }
-  .slide-page .slide-progress::-webkit-scrollbar { display: none; }
-  .slide-page .titles-toggle {
-    display: inline-flex;
-    position: sticky;
-    left: 0;
-    z-index: 1;
-    flex: none;
-    align-items: center;
-    align-self: stretch;
-    margin: -0.22rem 0.1rem -0.22rem 0;
-    padding: 0 0.5rem;
-    background: #1c1c1a;
-    color: #f3eee4;
-    font: inherit;
-    font-size: 0.72rem;
-    cursor: pointer;
-    border-right: 1px solid rgba(243, 238, 228, 0.28);
-  }
-  .slide-page .titles-toggle input {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    border: 0;
-  }
-  .slide-page .titles-toggle .when-open { display: none; }
-  .slide-page .slide-progress:has(.titles-toggle input:checked) .when-closed { display: none; }
-  .slide-page .slide-progress:has(.titles-toggle input:checked) .when-open { display: inline; }
-  .slide-page .titles-toggle:focus-within {
-    outline: 1px solid #f3eee4;
-    outline-offset: -2px;
-  }
-  .slide-page .slide-progress a {
-    flex: 0 0 2.2rem;
-    max-width: 2.2rem;
-    gap: 0;
-  }
-  .slide-page .slide-progress img {
-    height: 1.45rem;
-  }
-  .slide-page .slide-progress a > span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
-  .slide-page .slide-progress:has(.titles-toggle input:checked) a {
-    flex-basis: 5.5rem;
-    max-width: 6.8rem;
-    gap: 0.18rem;
-  }
-  .slide-page .slide-progress:has(.titles-toggle input:checked) a > span {
-    position: static;
-    width: auto;
-    height: auto;
-    margin: 0;
-    overflow: visible;
-    clip: auto;
-    white-space: normal;
-  }
-  .slide-page .slide-progress:has(.titles-toggle input:checked) img {
-    height: 1.65rem;
+    padding: 0.2rem max(0.4rem, env(safe-area-inset-right)) 0.2rem max(0.4rem, env(safe-area-inset-left));
   }
   .slide-page .slides {
     padding-top: 0.4rem;

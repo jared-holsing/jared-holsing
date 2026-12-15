@@ -20,43 +20,6 @@
       line-height: 1.35;
     }
     .source a { color: #1c1c1a; }
-    .slide-progress {
-      display: flex;
-      gap: 0.45rem;
-      margin: 0;
-      padding: 0.4rem 0.7rem 0.45rem;
-      overflow-x: auto;
-      background: #1c1c1a;
-      border-bottom: 1px solid rgba(243, 238, 228, 0.28);
-    }
-    .slide-progress a {
-      flex: 1 0 6.4rem;
-      max-width: 8rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.22rem;
-      color: #f3eee4;
-      text-decoration: none;
-      font-size: 0.72rem;
-      line-height: 1.2;
-      opacity: 0.62;
-    }
-    .slide-progress img {
-      display: block;
-      width: 100%;
-      height: 2.35rem;
-      object-fit: cover;
-      object-position: center;
-      background: #fff;
-      box-shadow: inset 0 0 0 1px rgba(243, 238, 228, 0.2);
-    }
-    .slide-progress a[aria-current="true"] {
-      opacity: 1;
-      font-weight: 650;
-    }
-    .slide-progress a[aria-current="true"] img {
-      box-shadow: 0 0 0 2px #f3eee4;
-    }
     .slides { margin: 0; padding: 0.75rem 0 2rem; }
     .slides figure {
       margin: 0 0 1.25rem;
@@ -98,23 +61,18 @@
     </header>
     <p class="source">These slides are based on the National Immigration Forum fact sheet, <a href="https://forumtogether.org/article/fact-sheet-immigrants-and-public-benefits-in-2026/">Immigrants and Public Benefits in 2026</a>.</p>
     <nav class="slide-progress" aria-label="Slides">
-      <label class="titles-toggle">
-        <input type="checkbox" aria-label="Slide titles">
-        <span class="when-closed">Titles</span>
-        <span class="when-open">Close</span>
-      </label>
-      <a href="#who-can-get-what" aria-current="true"><img src="01.png" alt="" width="1080" height="1350"><span>Who can get what</span></a>
-      <a href="#rules-of-the-game"><img src="02.png" alt="" width="1080" height="1350"><span>Rules of the game</span></a>
-      <a href="#long-term-green-card"><img src="03.png" alt="" width="1080" height="1350"><span>Long-term green card</span></a>
-      <a href="#recent-green-card"><img src="04.png" alt="" width="1080" height="1350"><span>Recent green card</span></a>
-      <a href="#humanitarian-arrival"><img src="05.png" alt="" width="1080" height="1350"><span>Humanitarian arrival</span></a>
-      <a href="#temporary-visa"><img src="06.png" alt="" width="1080" height="1350"><span>Temporary visa</span></a>
-      <a href="#daca"><img src="07.png" alt="" width="1080" height="1350"><span>DACA</span></a>
-      <a href="#mixed-status-family"><img src="08.png" alt="" width="1080" height="1350"><span>Mixed-status family</span></a>
-      <a href="#undocumented-worker"><img src="09.png" alt="" width="1080" height="1350"><span>Undocumented worker</span></a>
-      <a href="#four-tiers"><img src="10.png" alt="" width="1080" height="1350"><span>Four tiers</span></a>
-      <a href="#all-seven"><img src="11.png" alt="" width="1080" height="1350"><span>All seven</span></a>
-      <a href="#timeline"><img src="12.png" alt="" width="1080" height="1350"><span>Timeline</span></a>
+      <a href="#who-can-get-what" aria-current="true"><span>Who can get what</span></a>
+      <a href="#rules-of-the-game"><span>Rules of the game</span></a>
+      <a href="#long-term-green-card"><span>Long-term green card</span></a>
+      <a href="#recent-green-card"><span>Recent green card</span></a>
+      <a href="#humanitarian-arrival"><span>Humanitarian arrival</span></a>
+      <a href="#temporary-visa"><span>Temporary visa</span></a>
+      <a href="#daca"><span>DACA</span></a>
+      <a href="#mixed-status-family"><span>Mixed-status family</span></a>
+      <a href="#undocumented-worker"><span>Undocumented worker</span></a>
+      <a href="#four-tiers"><span>Four tiers</span></a>
+      <a href="#all-seven"><span>All seven</span></a>
+      <a href="#timeline"><span>Timeline</span></a>
     </nav>
   </div>
   <main class="slides">
@@ -202,9 +160,6 @@
     links.forEach(function (link, i) {
       link.addEventListener("click", function () { setCurrent(i); });
     });
-
-    var titlesToggle = bar.querySelector(".titles-toggle input");
-    if (titlesToggle) titlesToggle.addEventListener("change", measure);
 
     measure();
     slideAtBar();

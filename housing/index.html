@@ -13,41 +13,6 @@
       position: sticky;
       top: var(--header-h, 3.8rem);
       z-index: 4;
-      display: flex;
-      gap: 0.45rem;
-      margin: 0;
-      padding: 0.4rem 0.7rem 0.45rem;
-      overflow-x: auto;
-      background: #1c1c1a;
-      border-bottom: 1px solid rgba(243, 238, 228, 0.28);
-    }
-    .slide-progress a {
-      flex: 1 0 6.6rem;
-      max-width: 8.5rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.22rem;
-      color: #f3eee4;
-      text-decoration: none;
-      font-size: 0.72rem;
-      line-height: 1.2;
-      opacity: 0.62;
-    }
-    .slide-progress img {
-      display: block;
-      width: 100%;
-      height: 2.35rem;
-      object-fit: cover;
-      object-position: center;
-      background: #fff;
-      box-shadow: inset 0 0 0 1px rgba(243, 238, 228, 0.2);
-    }
-    .slide-progress a[aria-current="true"] {
-      opacity: 1;
-      font-weight: 650;
-    }
-    .slide-progress a[aria-current="true"] img {
-      box-shadow: 0 0 0 2px #f3eee4;
     }
     .slides { margin: 0; padding: 0.75rem 0 2rem; }
     .slides figure {
@@ -89,18 +54,13 @@
     </nav>
   </header>
   <nav class="slide-progress" aria-label="Slides">
-    <label class="titles-toggle">
-      <input type="checkbox" aria-label="Slide titles">
-      <span class="when-closed">Titles</span>
-      <span class="when-open">Close</span>
-    </label>
-    <a href="#whats-left" aria-current="true"><img src="01-intro.png" alt="" width="2560" height="1440"><span>What’s left</span></a>
-    <a href="#where-people-live"><img src="02-where-people-live.png" alt="" width="2560" height="1440"><span>Where people live</span></a>
-    <a href="#most-left-over"><img src="03-most-money.png" alt="" width="2560" height="1440"><span>Most left over</span></a>
-    <a href="#why-regions-are-red"><img src="04-large-regions-red.png" alt="" width="2560" height="1440"><span>Why regions are red</span></a>
-    <a href="#metro-by-metro"><img src="05-metro-pattern.png" alt="" width="2560" height="1440"><span>Metro by metro</span></a>
-    <a href="#largest-centers"><img src="06-largest-centers.png" alt="" width="2560" height="1440"><span>Largest centers</span></a>
-    <a href="#methodology"><img src="07-methodology.png" alt="" width="2560" height="1440"><span>Methodology</span></a>
+    <a href="#whats-left" aria-current="true"><span>What’s left</span></a>
+    <a href="#where-people-live"><span>Where people live</span></a>
+    <a href="#most-left-over"><span>Most left over</span></a>
+    <a href="#why-regions-are-red"><span>Why regions are red</span></a>
+    <a href="#metro-by-metro"><span>Metro by metro</span></a>
+    <a href="#largest-centers"><span>Largest centers</span></a>
+    <a href="#methodology"><span>Methodology</span></a>
   </nav>
   <main class="slides">
     <figure id="whats-left">
@@ -175,9 +135,6 @@
     links.forEach(function (link, i) {
       link.addEventListener("click", function () { setCurrent(i); });
     });
-
-    var titlesToggle = bar.querySelector(".titles-toggle input");
-    if (titlesToggle) titlesToggle.addEventListener("change", measure);
 
     measure();
     slideAtBar();
