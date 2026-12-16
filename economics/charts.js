@@ -3,8 +3,13 @@
     { id: "prices", label: "Prices" },
     { id: "jobs", label: "Jobs" },
     { id: "pay", label: "Pay and output" },
-    { id: "markets", label: "Markets and debt" }
+    { id: "markets", label: "Markets and debt" },
+    { id: "abortion", label: "Abortion" },
+    { id: "healthcare", label: "Healthcare" },
+    { id: "crime", label: "Crime" },
+    { id: "immigration", label: "Immigration" }
   ];
+  var AXIS_START = "1950-01-01";
   var RANGES = [
     { id: "5", years: 5, label: "5" },
     { id: "10", years: 10, label: "10" },
@@ -33,9 +38,10 @@
     return Date.parse(iso + "T00:00:00Z");
   }
 
-  function formatWhen(iso, fiscal) {
+  function formatWhen(iso, series) {
     var parts = iso.split("-");
-    if (fiscal) return "FY " + parts[0];
+    if (series.frequency === "Fiscal year") return "FY " + parts[0];
+    if (series.frequency === "Annual") return parts[0];
     return MONTHS[Number(parts[1]) - 1] + " " + parts[0];
   }
 
@@ -51,14 +57,26 @@
     });
   }
 
-  function visiblePoints(series) {
-    var points = series.points;
+  function axisWindow() {
+    var present = AXIS_START;
+    state.data.series.forEach(function (series) {
+      var end = series.points[series.points.length - 1][0];
+      if (end > present) present = end;
+    });
     var chosen = RANGES.filter(function (item) { return item.id === state.range; })[0];
-    if (!chosen.years) return points;
-    var end = stamp(points[points.length - 1][0]);
-    var start = end - chosen.years * 365.25 * 24 * 60 * 60 * 1000;
-    var sliced = points.filter(function (point) { return stamp(point[0]) >= start; });
-    return sliced.length ? sliced : points.slice(-2);
+    var start = AXIS_START;
+    if (chosen.years) {
+      var zoomed = new Date(stamp(present) - chosen.years * 365.25 * 24 * 60 * 60 * 1000);
+      var iso = zoomed.toISOString().slice(0, 10);
+      if (iso > start) start = iso;
+    }
+    return { start: start, end: present };
+  }
+
+  function pointsInWindow(series, bounds) {
+    return series.points.filter(function (point) {
+      return point[0] >= bounds.start && point[0] <= bounds.end;
+    });
   }
 
   function niceTicks(min, max) {
@@ -75,11 +93,11 @@
     return ticks;
   }
 
-  function yearLabels(points, xOf) {
-    var first = stamp(points[0][0]);
-    var last = stamp(points[points.length - 1][0]);
-    var y0 = Number(points[0][0].slice(0, 4));
-    var y1 = Number(points[points.length - 1][0].slice(0, 4));
+  function yearLabels(startIso, endIso, xOf) {
+    var first = stamp(startIso);
+    var last = stamp(endIso);
+    var y0 = Number(startIso.slice(0, 4));
+    var y1 = Number(endIso.slice(0, 4));
     var spanYears = Math.max((last - first) / (365.25 * 24 * 60 * 60 * 1000), 1);
     var minGap = 60;
     var rough = Math.max(1, Math.ceil(spanYears / 10));
@@ -96,12 +114,12 @@
       if (time < first || time > last) continue;
       candidates.push({ year: year, xx: xOf(iso) });
     }
-    var startX = xOf(points[0][0]);
+    var startX = xOf(startIso);
     if (!candidates.length || candidates[0].xx - startX >= minGap) {
       candidates.unshift({ year: y0, xx: startX });
     }
     if (!candidates.length || candidates[candidates.length - 1].year !== y1) {
-      candidates.push({ year: y1, xx: xOf(points[points.length - 1][0]) });
+      candidates.push({ year: y1, xx: xOf(endIso) });
     }
     var kept = [];
     for (var i = candidates.length - 1; i >= 0; i--) {
@@ -110,22 +128,23 @@
     return kept;
   }
 
-  function draw(svg, series, points) {
+  function draw(svg, series, points, bounds) {
     var width = 720;
     var height = 300;
     var pad = { left: 62, right: 14, top: 12, bottom: 30 };
     var plotWidth = width - pad.left - pad.right;
     var plotHeight = height - pad.top - pad.bottom;
-    var values = points.map(function (point) { return point[1]; });
+    var t0 = stamp(bounds.start);
+    var t1 = stamp(bounds.end);
+    if (t1 <= t0) t1 = t0 + 1;
+    var hasPoints = points.length > 0;
+    var values = hasPoints ? points.map(function (point) { return point[1]; }) : [0, 1];
     var low = Math.min.apply(null, values);
     var high = Math.max.apply(null, values);
     var padValue = (high - low) * 0.08 || Math.abs(high) * 0.08 || 1;
     var min = low - padValue;
     var max = high + padValue;
     if (low >= 0 && min < 0) min = 0;
-    var t0 = stamp(points[0][0]);
-    var t1 = stamp(points[points.length - 1][0]);
-    if (t1 === t0) t1 += 1;
 
     function x(iso) {
       return pad.left + ((stamp(iso) - t0) / (t1 - t0)) * plotWidth;
@@ -138,7 +157,7 @@
     svg.setAttribute("viewBox", "0 0 " + width + " " + height);
 
     var grid = document.createElementNS("http://www.w3.org/2000/svg", "g");
-    niceTicks(min, max).forEach(function (tick) {
+    if (hasPoints) niceTicks(min, max).forEach(function (tick) {
       var line = document.createElementNS("http://www.w3.org/2000/svg", "line");
       var yy = y(tick);
       line.setAttribute("x1", pad.left);
@@ -160,7 +179,7 @@
       label.textContent = formatValue(tick, decimals);
       grid.appendChild(label);
     });
-    yearLabels(points, x).forEach(function (item) {
+    yearLabels(bounds.start, bounds.end, x).forEach(function (item) {
       var label = document.createElementNS("http://www.w3.org/2000/svg", "text");
       label.setAttribute("x", item.xx);
       label.setAttribute("y", height - 8);
@@ -173,23 +192,35 @@
     });
     svg.appendChild(grid);
 
-    var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    path.setAttribute("fill", "none");
-    path.setAttribute("stroke", "#1c1c1a");
-    path.setAttribute("stroke-width", "1.7");
-    path.setAttribute("stroke-linejoin", "round");
-    path.setAttribute("stroke-linecap", "round");
-    path.setAttribute("d", points.map(function (point, index) {
-      return (index ? "L" : "M") + x(point[0]).toFixed(2) + " " + y(point[1]).toFixed(2);
-    }).join(" "));
-    svg.appendChild(path);
+    if (hasPoints) {
+      var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("fill", "none");
+      path.setAttribute("stroke", "#1c1c1a");
+      path.setAttribute("stroke-width", "1.7");
+      path.setAttribute("stroke-linejoin", "round");
+      path.setAttribute("stroke-linecap", "round");
+      path.setAttribute("d", points.map(function (point, index) {
+        return (index ? "L" : "M") + x(point[0]).toFixed(2) + " " + y(point[1]).toFixed(2);
+      }).join(" "));
+      svg.appendChild(path);
 
-    var dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-    dot.setAttribute("r", "3.5");
-    dot.setAttribute("fill", "#1c1c1a");
-    dot.setAttribute("cx", x(points[points.length - 1][0]));
-    dot.setAttribute("cy", y(points[points.length - 1][1]));
-    svg.appendChild(dot);
+      var dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      dot.setAttribute("r", "3.5");
+      dot.setAttribute("fill", "#1c1c1a");
+      dot.setAttribute("cx", x(points[points.length - 1][0]));
+      dot.setAttribute("cy", y(points[points.length - 1][1]));
+      svg.appendChild(dot);
+    } else {
+      var message = document.createElementNS("http://www.w3.org/2000/svg", "text");
+      message.setAttribute("x", pad.left + plotWidth / 2);
+      message.setAttribute("y", pad.top + plotHeight / 2);
+      message.setAttribute("text-anchor", "middle");
+      message.setAttribute("fill", "#1c1c1a");
+      message.setAttribute("font-size", "14");
+      message.setAttribute("font-family", "Helvetica, Arial, sans-serif");
+      message.textContent = "No observations in these years.";
+      svg.appendChild(message);
+    }
 
     var hit = document.createElementNS("http://www.w3.org/2000/svg", "rect");
     hit.setAttribute("x", pad.left);
@@ -206,6 +237,7 @@
     var info = svg._econ;
     var rect = svg.getBoundingClientRect();
     var local = ((clientX - rect.left) / rect.width) * 720;
+    if (!info.points.length) return null;
     var best = info.points[0];
     var bestDist = Infinity;
     info.points.forEach(function (point) {
@@ -219,23 +251,29 @@
   }
 
   function setReadout(card, series, point) {
-    var fiscal = series.frequency === "Fiscal year";
     card.querySelector(".chart-readout").textContent =
-      formatValue(point[1], series.decimals) + " · " + formatWhen(point[0], fiscal);
+      formatValue(point[1], series.decimals) + " · " + formatWhen(point[0], series);
   }
 
   function renderSeries(card, series) {
-    var points = visiblePoints(series);
+    var bounds = axisWindow();
+    var points = pointsInWindow(series, bounds);
     var svg = card.querySelector("svg");
-    draw(svg, series, points);
-    setReadout(card, series, points[points.length - 1]);
-    var fullStart = series.points[0][0];
-    var note = card.querySelector(".chart-note");
-    var startsLater = points[0][0] === fullStart && state.range !== "all";
-    note.hidden = !startsLater;
-    if (startsLater) {
-      note.textContent = "This series starts in " + formatWhen(fullStart, series.frequency === "Fiscal year") + ".";
+    draw(svg, series, points, bounds);
+    if (points.length) setReadout(card, series, points[points.length - 1]);
+    else card.querySelector(".chart-readout").textContent = "No observations in these years.";
+    var notes = [];
+    var firstYear = Number(series.points[0][0].slice(0, 4));
+    if (firstYear > Number(bounds.start.slice(0, 4))) {
+      notes.push("The line starts in " + formatWhen(series.points[0][0], series) + ". The axis still begins in " + bounds.start.slice(0, 4) + ".");
     }
+    var last = series.points[series.points.length - 1][0];
+    if (stamp(bounds.end) - stamp(last) > 500 * 24 * 60 * 60 * 1000) {
+      notes.push("The latest point is " + formatWhen(last, series) + ".");
+    }
+    var note = card.querySelector(".chart-note");
+    note.hidden = !notes.length;
+    note.textContent = notes.join(" ");
   }
 
   function renderAll() {
@@ -343,6 +381,7 @@
 
       svg.addEventListener("pointermove", function (event) {
         var point = nearest(svg, event.clientX);
+        if (!point) return;
         setReadout(card, series, point);
         var dot = svg.querySelector("circle");
         if (dot && svg._econ) {
@@ -352,6 +391,7 @@
       });
       svg.addEventListener("pointerleave", function () {
         var points = svg._econ.points;
+        if (!points.length) return;
         var last = points[points.length - 1];
         setReadout(card, series, last);
         var dot = svg.querySelector("circle");
@@ -369,9 +409,9 @@
   function boot(payload) {
     state.data = payload;
     leadEl.textContent =
-      "Public price, job, income, and debt series, downloaded " +
+      "Public series, downloaded " +
       formatUpdated(payload.updated) +
-      ". Choose a topic and how many years to show. All keeps the full history of each series, so a short series does not shorten the others.";
+      ". Every chart uses the same years. All runs from 1950 to the latest month in this file, and a series that starts later leaves the earlier years blank. The year buttons zoom in from that same present.";
     buildControls();
     buildCards(payload.series);
     controlsEl.hidden = false;

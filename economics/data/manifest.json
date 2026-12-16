@@ -119,6 +119,76 @@
       "start": "1940-09-01",
       "end": "2025-09-01",
       "sourceUrl": "https://www.whitehouse.gov/omb/information-resources/budget/historical-tables/"
+    },
+    {
+      "id": "abortions",
+      "points": 48,
+      "start": "1973-07-01",
+      "end": "2020-07-01",
+      "sourceUrl": "https://www.guttmacher.org/report/pregnancies-births-abortions-in-united-states-1973-2020"
+    },
+    {
+      "id": "abortion-rate",
+      "points": 48,
+      "start": "1973-07-01",
+      "end": "2020-07-01",
+      "sourceUrl": "https://www.guttmacher.org/report/pregnancies-births-abortions-in-united-states-1973-2020"
+    },
+    {
+      "id": "abortions-recent",
+      "points": 3,
+      "start": "2023-07-01",
+      "end": "2025-07-01",
+      "sourceUrl": "https://www.guttmacher.org/monthly-abortion-provision-study"
+    },
+    {
+      "id": "uninsured",
+      "points": 9,
+      "start": "2017-03-01",
+      "end": "2025-03-01",
+      "sourceUrl": "https://www.census.gov/data/tables/time-series/demo/health-insurance/historical-series/hic.html"
+    },
+    {
+      "id": "care-cost",
+      "points": 22,
+      "start": "1997-07-01",
+      "end": "2018-07-01",
+      "sourceUrl": "https://data.cdc.gov/NCHS/DQS-Delay-or-nonreceipt-of-needed-medical-care-no/dmzy-x2ad"
+    },
+    {
+      "id": "homicide",
+      "points": 45,
+      "start": "1981-07-01",
+      "end": "2025-07-01",
+      "sourceUrl": "https://cde.ucr.cjis.gov/LATEST/resources/reports/UCR_Summary_of_Reported_Crimes_in_the_Nation_2025.pdf"
+    },
+    {
+      "id": "overdose",
+      "points": 138,
+      "start": "2015-01-01",
+      "end": "2026-06-01",
+      "sourceUrl": "https://data.cdc.gov/NCHS/VSRR-Provisional-Drug-Overdose-Death-Counts/xkb8-kh2a"
+    },
+    {
+      "id": "border",
+      "points": 64,
+      "start": "1960-09-01",
+      "end": "2023-09-01",
+      "sourceUrl": "https://www.cbp.gov/document/stats/us-border-patrol-fiscal-year-southwest-border-sector-apprehensions-fy-1960-fy-2020"
+    },
+    {
+      "id": "removals",
+      "points": 74,
+      "start": "1950-09-01",
+      "end": "2023-09-01",
+      "sourceUrl": "https://ohss.dhs.gov/topics/immigration/yearbook/2023/table39"
+    },
+    {
+      "id": "returns",
+      "points": 74,
+      "start": "1950-09-01",
+      "end": "2023-09-01",
+      "sourceUrl": "https://ohss.dhs.gov/topics/immigration/yearbook/2023/table39"
     }
   ]
 }

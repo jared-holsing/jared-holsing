@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rebuild the Economics charts from public source files.
 
-    pip install openpyxl python-calamine
+    pip install openpyxl python-calamine pymupdf
     python3 economics/refresh.py
 
 The page reads economics/data/series.json. It does not call these sources
@@ -11,16 +11,19 @@ the new JSON. Known published values are checked before the file is written.
 
 from __future__ import annotations
 
+import csv
 import io
 import json
 import statistics
 import time
+import urllib.parse
 import urllib.request
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 
 import openpyxl
+import pymupdf
 from python_calamine import CalamineWorkbook
 
 ROOT = Path(__file__).resolve().parent
@@ -271,6 +274,253 @@ def value_on(points: list[tuple[str, float]], stamp: str) -> float | None:
     return dict(points).get(stamp)
 
 
+def osf_file(node: str, filename: str) -> bytes:
+    queue = [
+        f"https://api.osf.io/v2/nodes/{node}/files/osfstorage/?page[size]=20"
+    ]
+    while queue:
+        document = json.loads(fetch(queue.pop(0)))
+        for item in document["data"]:
+            name = item["attributes"]["name"]
+            if item["attributes"]["kind"] == "folder":
+                queue.append(item["relationships"]["files"]["links"]["related"]["href"])
+            elif name == filename:
+                return fetch(item["links"]["download"])
+        nxt = (document.get("links") or {}).get("next")
+        if nxt:
+            queue.append(nxt)
+    raise SystemExit(f"OSF node {node} has no file named {filename}")
+
+
+def abortion_history() -> tuple[list[tuple[str, float]], list[tuple[str, float]]]:
+    text = osf_file("kthnf", "NationalAndStatePregnancy_PublicUse.csv").decode("utf-8-sig")
+    counts = []
+    rates = []
+    for row in csv.DictReader(io.StringIO(text)):
+        if row["state"] != "US":
+            continue
+        stamp = f"{int(row['year']):04d}-07-01"
+        counts.append((stamp, float(row["abortionstotal"])))
+        rates.append((stamp, float(row["abortionratetotal"])))
+    counts.sort()
+    rates.sort()
+    return counts, rates
+
+
+def abortion_recent() -> list[tuple[str, float]]:
+    raw = osf_file("k4x7t", "Summary_Table_Annual_2023_2024_2025.xlsx")
+    workbook = openpyxl.load_workbook(io.BytesIO(raw), data_only=True)
+    sheet = workbook[workbook.sheetnames[0]]
+    header = None
+    for row in sheet.iter_rows(min_row=1, max_row=6, values_only=True):
+        if row[0] is None and isinstance(row[1], int):
+            header = row
+            break
+    if header is None:
+        raise SystemExit("Guttmacher annual summary has no year header.")
+    years = {}
+    for index, cell in enumerate(header):
+        if isinstance(cell, str) and cell.startswith("Difference"):
+            break
+        if isinstance(cell, int) and 2000 <= cell <= 2100 and cell not in years:
+            years[cell] = index
+    points = []
+    for row in sheet.iter_rows(min_row=1, max_col=max(years.values()) + 1, values_only=True):
+        if row[0] != "US":
+            continue
+        for year, index in sorted(years.items()):
+            points.append((f"{year}-07-01", float(row[index])))
+        break
+    if len(points) < 3:
+        raise SystemExit(f"Guttmacher recent abortion totals were {points}")
+    return points
+
+
+def _fbi_year(cell: object) -> int | None:
+    if isinstance(cell, (int, float)) and 1900 <= float(cell) <= 2100 and float(cell).is_integer():
+        return int(cell)
+    text = str(cell).strip()
+    if text.isdigit() and 4 <= len(text) <= 5:
+        year = int(text[:4])
+        if 1900 <= year <= 2100:
+            return year
+    return None
+
+
+def _fbi_xls_rates(raw: bytes) -> dict[int, float]:
+    workbook = CalamineWorkbook.from_filelike(io.BytesIO(raw))
+    rates = {}
+    for row in workbook.get_sheet_by_index(0).to_python():
+        if not row or len(row) < 6:
+            continue
+        year = _fbi_year(row[0])
+        value = row[5]
+        if year and isinstance(value, (int, float)) and 0 < float(value) < 30:
+            rates[year] = float(value)
+    return rates
+
+
+def murder_rates() -> list[tuple[str, float]]:
+    early = _fbi_xls_rates(fetch("https://www2.fbi.gov/ucr/cius_00/xl/00tbl01.xls"))
+    middle = _fbi_xls_rates(
+        fetch(
+            "https://ucr.fbi.gov/crime-in-the-u.s/2019/crime-in-the-u.s.-2019/"
+            "tables/table-1/table-1.xls/output.xls"
+        )
+    )
+    document = pymupdf.open(stream=fetch(
+        "https://cde.ucr.cjis.gov/LATEST/resources/reports/"
+        "UCR_Summary_of_Reported_Crimes_in_the_Nation_2025.pdf"
+    ), filetype="pdf")
+    lines = [line.strip() for page in document for line in page.get_text().splitlines() if line.strip()]
+    marker = lines.index("Murder Rate")
+    years = [int(line) for line in lines[marker - 30:marker] if line.isdigit() and len(line) == 4]
+    values = []
+    for line in lines[marker + 1:]:
+        try:
+            values.append(float(line))
+        except ValueError:
+            break
+    if len(years) != len(values) or not years or years[0] != 2006:
+        raise SystemExit(f"FBI 2025 murder table did not parse: {list(zip(years, values))[:3]} ... {list(zip(years, values))[-2:]}")
+    rates = {year: early[year] for year in range(1981, 2006) if year in early}
+    for year, value in middle.items():
+        if 2001 <= year <= 2005 and year not in rates:
+            rates[year] = value
+    for year, value in zip(years, values):
+        rates[year] = value
+    return [(f"{year}-07-01", rates[year]) for year in sorted(rates)]
+
+
+def socrata(dataset: str, select: str, where: str, order: str, limit: int = 500) -> list:
+    query = urllib.parse.urlencode({
+        "$select": select,
+        "$where": where,
+        "$order": order,
+        "$limit": str(limit),
+    })
+    return json.loads(fetch(f"https://data.cdc.gov/resource/{dataset}.json?{query}"))
+
+
+def overdose_deaths() -> list[tuple[str, float]]:
+    months = {
+        "January": "01", "February": "02", "March": "03", "April": "04",
+        "May": "05", "June": "06", "July": "07", "August": "08",
+        "September": "09", "October": "10", "November": "11", "December": "12",
+    }
+    rows = socrata(
+        "xkb8-kh2a",
+        "year,month,data_value",
+        "state='US' AND indicator='Number of Drug Overdose Deaths'",
+        "year,month",
+    )
+    points = []
+    for row in rows:
+        month = months.get(row["month"])
+        value = row.get("data_value")
+        if month and value not in (None, ""):
+            points.append((f"{row['year']}-{month}-01", float(value)))
+    points.sort()
+    return points
+
+
+def uninsured_rate() -> list[tuple[str, float]]:
+    raw = fetch(
+        "https://www2.census.gov/programs-surveys/demo/tables/"
+        "health-insurance/time-series/hic/hhi01.xlsx"
+    )
+    sheet = openpyxl.load_workbook(io.BytesIO(raw), data_only=True).active
+    rows = list(sheet.iter_rows(values_only=True))
+    in_block = False
+    in_percent = False
+    points = []
+    for row in rows:
+        label = row[0]
+        if label == "All Races -- Both Sexes":
+            in_block = True
+            in_percent = False
+            continue
+        if in_block and isinstance(label, str) and label.startswith("All Races --"):
+            break
+        if in_block and label == "Percent":
+            in_percent = True
+            continue
+        if not in_percent or label is None:
+            continue
+        text = str(label).split()[0]
+        if text.isdigit() and isinstance(row[3], (int, float)) and 50 < float(row[3]) <= 100:
+            points.append((f"{text}-03-01", round(100 - float(row[3]), 1)))
+    points.sort()
+    return points
+
+
+def care_cost() -> list[tuple[str, float]]:
+    rows = socrata(
+        "dmzy-x2ad",
+        "year,estimate",
+        "panel='Delay or nonreceipt of needed medical care due to cost' "
+        "AND stub_label='All persons' AND age='All ages'",
+        "year",
+        limit=50,
+    )
+    return [(f"{row['year']}-07-01", float(row["estimate"])) for row in rows]
+
+
+def southwest_border() -> list[tuple[str, float]]:
+    document = pymupdf.open(stream=fetch(
+        "https://www.cbp.gov/sites/default/files/assets/documents/2021-Aug/US59B8~1.PDF"
+    ), filetype="pdf")
+    lines = [line.strip().replace(",", "") for page in document for line in page.get_text().splitlines()]
+    points = []
+    index = 0
+    while index < len(lines):
+        if lines[index].isdigit() and 1960 <= int(lines[index]) <= 2020:
+            year = int(lines[index])
+            numbers = []
+            cursor = index + 1
+            while cursor < len(lines) and len(numbers) < 10:
+                token = lines[cursor].replace(",", "")
+                if token.isdigit():
+                    numbers.append(int(token))
+                cursor += 1
+            if len(numbers) == 10:
+                points.append((f"{year}-09-01", float(numbers[-1])))
+            index = cursor
+        else:
+            index += 1
+    points.sort()
+    raw = fetch(
+        "https://ohss.dhs.gov/system/files/2026-08/2026_0806_ohss_yearbook_enforcement_fy2023.xlsx"
+    )
+    sheet = openpyxl.load_workbook(io.BytesIO(raw), data_only=True)["Table 35"]
+    header = [cell.value for cell in sheet[6]]
+    southwest = next(row for row in sheet.iter_rows(values_only=True) if row[0] == "Southwest sectors")
+    have = {int(stamp[:4]) for stamp, _ in points}
+    for year, value in zip(header[1:], southwest[1:]):
+        if isinstance(year, int) and year not in have and isinstance(value, (int, float)):
+            points.append((f"{year}-09-01", float(value)))
+    points.sort()
+    return points
+
+
+def repatriations() -> tuple[list[tuple[str, float]], list[tuple[str, float]]]:
+    raw = fetch(
+        "https://ohss.dhs.gov/system/files/2026-08/2026_0806_ohss_yearbook_enforcement_fy2023.xlsx"
+    )
+    sheet = openpyxl.load_workbook(io.BytesIO(raw), data_only=True)["Table 39"]
+    removals = []
+    returns = []
+    for row in sheet.iter_rows(min_row=7, values_only=True):
+        year, _admin, enforcement, removed = row[:4]
+        if not isinstance(year, int) or year < 1950:
+            continue
+        if isinstance(removed, (int, float)):
+            removals.append((f"{year}-09-01", float(removed)))
+        if isinstance(enforcement, (int, float)):
+            returns.append((f"{year}-09-01", float(enforcement)))
+    return removals, returns
+
+
 def build() -> dict:
     bls = bls_history()
     wages = real_hourly(bls["hourly"], bls["cpi_sa"])
@@ -284,6 +534,14 @@ def build() -> dict:
     rates = mortgage_rates()
     houses = house_prices()
     debt = debt_ratio()
+    abortion_counts, abortion_rates = abortion_history()
+    recent_abortions = abortion_recent()
+    murders = murder_rates()
+    overdoses = overdose_deaths()
+    uninsured = uninsured_rate()
+    delayed_care = care_cost()
+    border = southwest_border()
+    removals, returns = repatriations()
 
     june_2022 = value_on(cpi_change, "2022-06-01")
     require(june_2022 is not None and 8.9 <= june_2022 <= 9.3, f"CPI June 2022 was {june_2022}, not about 9.1")
@@ -305,6 +563,28 @@ def build() -> dict:
     require(8 <= wage_now <= 12, f"Real hourly earnings look wrong: {wage_now}")
     require(bls["manufacturing"][0][0] <= "1939-02-01", "Manufacturing employment does not reach 1939")
     require(max(value for _, value in bls["manufacturing"]) > 18_000, "Manufacturing peak is missing")
+    require(value_on(abortion_counts, "1973-07-01") == 744610, "1973 abortions were not 744,610")
+    require(value_on(abortion_rates, "1973-07-01") == 16.3, "1973 abortion rate was not 16.3")
+    require(value_on(abortion_counts, "2020-07-01") == 930160, "2020 abortions were not 930,160")
+    require(value_on(abortion_rates, "2020-07-01") == 14.4, "2020 abortion rate was not 14.4")
+    recent_2024 = value_on(recent_abortions, "2024-07-01")
+    recent_2025 = value_on(recent_abortions, "2025-07-01")
+    require(recent_2024 is not None and 1_100_000 <= recent_2024 <= 1_150_000, f"2024 abortions {recent_2024}")
+    require(recent_2025 is not None and abs(recent_2025 / recent_2024 - 1) < 0.03, f"2025 abortions {recent_2025}")
+    require(9.7 <= value_on(murders, "1991-07-01") <= 9.9, "1991 murder rate was not about 9.8")
+    require(value_on(murders, "2014-07-01") == 4.4, "2014 murder rate was not 4.4")
+    require(value_on(murders, "2020-07-01") == 6.6, "2020 murder rate was not 6.6")
+    require(value_on(murders, "2025-07-01") == 4.1, "2025 murder rate was not 4.1")
+    require(value_on(overdoses, "2022-12-01") > 100_000, "December 2022 overdose deaths were not above 100,000")
+    require(value_on(overdoses, "2024-12-01") < value_on(overdoses, "2023-12-01"), "2024 overdoses did not fall")
+    require(value_on(overdoses, "2025-12-01") < value_on(overdoses, "2024-12-01"), "2025 overdoses did not fall")
+    require(value_on(uninsured, "2025-03-01") == 7.9, "2025 uninsured rate was not 7.9")
+    require(value_on(delayed_care, "2010-07-01") == 10.9, "2010 cost-related care gap was not 10.9")
+    require(value_on(border, "1960-09-01") == 21022, "FY1960 southwest border total was not 21,022")
+    require(value_on(border, "2020-09-01") == 400651, "FY2020 southwest border total was not 400,651")
+    require(value_on(border, "2022-09-01") > 2_000_000, "FY2022 southwest border total is missing")
+    require(value_on(removals, "1950-09-01") == 10200, "FY1950 removals were not 10,200")
+    require(value_on(returns, "1954-09-01") == 1074280, "FY1954 enforcement returns were not 1,074,280")
 
     series = [
         series_record(
@@ -443,6 +723,86 @@ def build() -> dict:
             "Gross federal debt at the end of the fiscal year, divided by GDP. This includes debt held by government accounts.",
             1, debt,
         ),
+        series_record(
+            "abortions", "abortion", "Abortions",
+            "Number of abortions", "Annual", "Not seasonally adjusted",
+            "Guttmacher Institute, Abortion Provider Census, national estimates, 1973–2020",
+            "https://www.guttmacher.org/report/pregnancies-births-abortions-in-united-states-1973-2020",
+            "Clinician-provided abortions from the provider census. This count stops in 2020. It is not extended with the monthly study, which uses a different method. It does not include self-managed abortions.",
+            0, abortion_counts,
+        ),
+        series_record(
+            "abortion-rate", "abortion", "Abortion rate",
+            "Abortions per 1,000 women aged 15–44", "Annual", "Not seasonally adjusted",
+            "Guttmacher Institute, Abortion Provider Census, national estimates, 1973–2020",
+            "https://www.guttmacher.org/report/pregnancies-births-abortions-in-united-states-1973-2020",
+            "The same provider census as the count above. The monthly study’s later rate is not plotted on this line.",
+            1, abortion_rates,
+        ),
+        series_record(
+            "abortions-recent", "abortion", "Abortions since 2023",
+            "Number of clinician-provided abortions", "Annual", "Not seasonally adjusted",
+            "Guttmacher Institute, Monthly Abortion Provision Study",
+            "https://www.guttmacher.org/monthly-abortion-provision-study",
+            "A separate count from the 1973–2020 line. It includes telehealth, including care delivered into states with bans, and it excludes self-managed abortions.",
+            0, recent_abortions,
+        ),
+        series_record(
+            "uninsured", "healthcare", "People without health insurance",
+            "Percent of all people", "Annual", "Not seasonally adjusted",
+            "U.S. Census Bureau, Current Population Survey, Table HHI-01",
+            "https://www.census.gov/data/tables/time-series/demo/health-insurance/historical-series/hic.html",
+            "The share without any health insurance. This Census series starts in 2017. Earlier Census insurance questions are not comparable, so they are not attached.",
+            1, uninsured,
+        ),
+        series_record(
+            "care-cost", "healthcare", "Care skipped because of cost",
+            "Percent of people", "Annual", "Not seasonally adjusted",
+            "National Center for Health Statistics, National Health Interview Survey",
+            "https://data.cdc.gov/NCHS/DQS-Delay-or-nonreceipt-of-needed-medical-care-no/dmzy-x2ad",
+            "People who delayed or did not get needed medical care in the past year because of cost. The published table currently ends in 2018.",
+            1, delayed_care,
+        ),
+        series_record(
+            "homicide", "crime", "Murder rate",
+            "Murders per 100,000 people", "Annual", "Not seasonally adjusted",
+            "Federal Bureau of Investigation, Uniform Crime Reports",
+            "https://cde.ucr.cjis.gov/LATEST/resources/reports/UCR_Summary_of_Reported_Crimes_in_the_Nation_2025.pdf",
+            "Murder and nonnegligent manslaughter known to the police. Through 2005 this is the rate in the older Crime in the United States tables. From 2006 it is the FBI’s latest revised estimate. The FBI says the 2021 estimate is not comparable with other years.",
+            1, murders,
+        ),
+        series_record(
+            "overdose", "crime", "Drug overdose deaths",
+            "Deaths in the 12 months ending that month", "Monthly", "Not seasonally adjusted",
+            "National Center for Health Statistics, provisional vital statistics",
+            "https://data.cdc.gov/NCHS/VSRR-Provisional-Drug-Overdose-Death-Counts/xkb8-kh2a",
+            "Provisional counts of drug overdose deaths. Each point is the 12-month period ending that month, not an age-adjusted rate.",
+            0, overdoses,
+        ),
+        series_record(
+            "border", "immigration", "Southwest border encounters",
+            "Border Patrol encounters", "Fiscal year", "Not seasonally adjusted",
+            "U.S. Border Patrol, southwest border sectors, extended with DHS yearbook Table 35",
+            "https://www.cbp.gov/document/stats/us-border-patrol-fiscal-year-southwest-border-sector-apprehensions-fy-1960-fy-2020",
+            "Southwest Border Patrol sectors only, not people arriving at ports of entry. From March 2020 the published total includes Title 42 expulsions as well as Title 8 apprehensions. Years after 2020 are rounded to the nearest ten.",
+            0, border,
+        ),
+        series_record(
+            "removals", "immigration", "Removals",
+            "People removed", "Fiscal year", "Not seasonally adjusted",
+            "Office of Homeland Security Statistics, Yearbook Table 39",
+            "https://ohss.dhs.gov/topics/immigration/yearbook/2023/table39",
+            "Formal removals, based on an order of removal. This is not the count of people turned back at the border.",
+            0, removals,
+        ),
+        series_record(
+            "returns", "immigration", "Enforcement returns",
+            "People returned", "Fiscal year", "Not seasonally adjusted",
+            "Office of Homeland Security Statistics, Yearbook Table 39",
+            "https://ohss.dhs.gov/topics/immigration/yearbook/2023/table39",
+            "Returns without an order of removal. The large totals in the 1950s are here, not in the removals series.",
+            0, returns,
+        ),
     ]
     return {
         "updated": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
@@ -463,7 +823,7 @@ def series_record(
     decimals: int,
     points: list[tuple[str, float]],
 ) -> dict:
-    require(len(points) > 12, f"{series_id} has too few points ({len(points)})")
+    require(len(points) >= 3, f"{series_id} has too few points ({len(points)})")
     cleaned = [[stamp, round(value, 4)] for stamp, value in points]
     return {
         "id": series_id,
