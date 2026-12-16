@@ -6,7 +6,14 @@
   <title>Evaluating Presidents</title>
   <link rel="icon" href="/favicon.jpg">
   <link rel="stylesheet" href="/site.css">
-  <link rel="stylesheet" href="page.css">
+  <link rel="stylesheet" href="page.css?v=4">
+  <style>
+    #tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    #tabs button { width: 100%; }
+    @media (max-width: 720px) {
+      #tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
 </head>
 <body>
   <header class="site-header">
@@ -52,6 +59,6 @@
     <noscript><p>These charts need a browser that runs their script, and the saved data file next to this page.</p></noscript>
   </main>
   <script src="/nav.js"></script>
-  <script src="charts.js"></script>
+  <script src="charts.js?v=4"></script>
 </body>
 </html>
