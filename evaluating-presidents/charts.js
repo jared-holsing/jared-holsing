@@ -10,6 +10,24 @@
     { id: "immigration", label: "Immigration" }
   ];
   var AXIS_START = "1950-01-01";
+  var ADMINISTRATIONS = [
+    { party: "D", start: "1945-04-12", end: "1953-01-20" },
+    { party: "R", start: "1953-01-20", end: "1961-01-20" },
+    { party: "D", start: "1961-01-20", end: "1963-11-22" },
+    { party: "D", start: "1963-11-22", end: "1969-01-20" },
+    { party: "R", start: "1969-01-20", end: "1974-08-09" },
+    { party: "R", start: "1974-08-09", end: "1977-01-20" },
+    { party: "D", start: "1977-01-20", end: "1981-01-20" },
+    { party: "R", start: "1981-01-20", end: "1989-01-20" },
+    { party: "R", start: "1989-01-20", end: "1993-01-20" },
+    { party: "D", start: "1993-01-20", end: "2001-01-20" },
+    { party: "R", start: "2001-01-20", end: "2009-01-20" },
+    { party: "D", start: "2009-01-20", end: "2017-01-20" },
+    { party: "R", start: "2017-01-20", end: "2021-01-20" },
+    { party: "D", start: "2021-01-20", end: "2025-01-20" },
+    { party: "R", start: "2025-01-20", end: "2099-01-20" }
+  ];
+  var PARTY_FILL = { D: "#f3cfcf", R: "#d5e3f5" };
   var RANGES = [
     { id: "5", years: 5, label: "5" },
     { id: "10", years: 10, label: "10" },
@@ -155,6 +173,35 @@
 
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     svg.setAttribute("viewBox", "0 0 " + width + " " + height);
+
+    var bands = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    ADMINISTRATIONS.forEach(function (admin) {
+      if (admin.end <= bounds.start || admin.start >= bounds.end) return;
+      var from = admin.start < bounds.start ? bounds.start : admin.start;
+      var to = admin.end > bounds.end ? bounds.end : admin.end;
+      var x0 = x(from);
+      var x1 = x(to);
+      if (x1 - x0 < 0.5) return;
+      var band = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      band.setAttribute("x", x0.toFixed(2));
+      band.setAttribute("y", pad.top);
+      band.setAttribute("width", (x1 - x0).toFixed(2));
+      band.setAttribute("height", plotHeight);
+      band.setAttribute("fill", PARTY_FILL[admin.party]);
+      bands.appendChild(band);
+      if (admin.start > bounds.start && admin.start < bounds.end) {
+        var seam = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        var seamX = x(admin.start);
+        seam.setAttribute("x1", seamX.toFixed(2));
+        seam.setAttribute("x2", seamX.toFixed(2));
+        seam.setAttribute("y1", pad.top);
+        seam.setAttribute("y2", pad.top + plotHeight);
+        seam.setAttribute("stroke", "rgba(28,28,26,0.28)");
+        seam.setAttribute("stroke-width", "1");
+        bands.appendChild(seam);
+      }
+    });
+    svg.appendChild(bands);
 
     var grid = document.createElementNS("http://www.w3.org/2000/svg", "g");
     if (hasPoints) niceTicks(min, max).forEach(function (tick) {

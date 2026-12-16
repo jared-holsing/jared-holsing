@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Rebuild the Economics charts from public source files.
+"""Rebuild the Evaluating Presidents charts from public source files.
 
     pip install openpyxl python-calamine pymupdf
-    python3 economics/refresh.py
+    python3 evaluating-presidents/refresh.py
 
-The page reads economics/data/series.json. It does not call these sources
+The page reads evaluating-presidents/data/series.json. It does not call these sources
 itself, so a later quarter is updated by running this script and committing
 the new JSON. Known published values are checked before the file is written.
 """
@@ -29,7 +29,7 @@ from python_calamine import CalamineWorkbook
 ROOT = Path(__file__).resolve().parent
 DATA_PATH = ROOT / "data" / "series.json"
 MANIFEST_PATH = ROOT / "data" / "manifest.json"
-UA = "Mozilla/5.0 (compatible; jaredholsing-economics/1.0; +https://jaredholsing.com/economics/)"
+UA = "Mozilla/5.0 (compatible; jaredholsing-evaluating-presidents/1.0; +https://jaredholsing.com/evaluating-presidents/)"
 
 BLS_SERIES = {
     "unemployment": "LNS14000000",
