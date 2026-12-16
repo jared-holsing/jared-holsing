@@ -150,6 +150,32 @@ body {
   vertical-align: 0.05rem;
 }
 
+.note-mark {
+  display: inline-block;
+  width: 0.72rem;
+  height: 0.72rem;
+  vertical-align: -0.08rem;
+  margin-right: 0.28rem;
+}
+
+.note-mark.range {
+  width: 0.62rem;
+  height: 0.8rem;
+  vertical-align: -0.12rem;
+}
+
+.chart-card svg.note-mark {
+  display: inline-block;
+  width: 0.72rem;
+  height: 0.72rem;
+  touch-action: auto;
+}
+
+.chart-card svg.note-mark.range {
+  width: 0.62rem;
+  height: 0.8rem;
+}
+
 @media (max-width: 720px) {
   .econ-controls {
     position: static;

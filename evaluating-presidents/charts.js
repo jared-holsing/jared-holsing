@@ -475,6 +475,52 @@
     });
   }
 
+  function preliminaryHasRange(series) {
+    return series.preliminary.points.some(function (point) {
+      var count = 0;
+      for (var index = 2; index < point.length; index++) {
+        if (typeof point[index] === "number") count += 1;
+      }
+      return count >= 2;
+    });
+  }
+
+  function noteMark(withRange) {
+    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", withRange ? "note-mark range" : "note-mark");
+    svg.setAttribute("aria-hidden", "true");
+    function add(name, attrs) {
+      var element = document.createElementNS("http://www.w3.org/2000/svg", name);
+      Object.keys(attrs).forEach(function (key) { element.setAttribute(key, attrs[key]); });
+      svg.appendChild(element);
+    }
+    if (withRange) {
+      svg.setAttribute("viewBox", "0 0 14 18");
+      svg.setAttribute("width", "13");
+      svg.setAttribute("height", "16");
+      add("line", { x1: "7", x2: "7", y1: "1.2", y2: "16.8", stroke: "#1c1c1a", "stroke-width": "1.3" });
+      add("line", { x1: "3.4", x2: "10.6", y1: "1.2", y2: "1.2", stroke: "#1c1c1a", "stroke-width": "1.3" });
+      add("line", { x1: "3.4", x2: "10.6", y1: "16.8", y2: "16.8", stroke: "#1c1c1a", "stroke-width": "1.3" });
+      add("polygon", {
+        points: "7,4.4 11,9 7,13.6 3,9",
+        fill: "#fffdf8",
+        stroke: "#1c1c1a",
+        "stroke-width": "1.3"
+      });
+    } else {
+      svg.setAttribute("viewBox", "0 0 12 12");
+      svg.setAttribute("width", "11");
+      svg.setAttribute("height", "11");
+      add("polygon", {
+        points: "6,0.7 11.3,6 6,11.3 0.7,6",
+        fill: "#fffdf8",
+        stroke: "#1c1c1a",
+        "stroke-width": "1.3"
+      });
+    }
+    return svg;
+  }
+
   function link(parent, href, text) {
     if (!/^https?:\/\//.test(href)) return;
     var anchor = document.createElement("a");
@@ -526,7 +572,8 @@
       if (series.preliminary) {
         var prelimNote = document.createElement("p");
         prelimNote.className = "chart-meta";
-        prelimNote.appendChild(document.createTextNode(series.preliminary.note + " "));
+        prelimNote.appendChild(noteMark(preliminaryHasRange(series)));
+        prelimNote.appendChild(document.createTextNode(" " + series.preliminary.note + " "));
         link(prelimNote, series.preliminary.sourceUrl, series.preliminary.source);
         caption.appendChild(prelimNote);
       }
@@ -580,7 +627,7 @@
     renderAll();
   }
 
-  fetch("data/series.json?v=6")
+  fetch("data/series.json?v=7")
     .then(function (response) {
       if (!response.ok) throw new Error(String(response.status));
       return response.json();

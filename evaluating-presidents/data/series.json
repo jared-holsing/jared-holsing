@@ -51541,7 +51541,7 @@
       "preliminary": {
         "source": "U.S. Treasury, Debt to the Penny, and Bureau of Economic Analysis Table 1.1.5",
         "sourceUrl": "https://fiscaldata.treasury.gov/datasets/debt-to-the-penny/debt-to-the-penny",
-        "note": "Open diamond is gross federal debt on September 30, 2026, divided by the average of that fiscal year\u2019s four quarters of GDP. The same calculation for fiscal 2025 is 123.5 percent, beside 123.3 in the budget table.",
+        "note": "Gross federal debt on September 30, 2026, divided by the average of that fiscal year\u2019s four quarters of GDP. The same calculation for fiscal 2025 is 123.5 percent, beside 123.3 in the budget table.",
         "points": [
           [
             "2026-09-01",
@@ -51758,7 +51758,7 @@
       "preliminary": {
         "source": "Guttmacher Institute, Monthly Abortion Provision Study",
         "sourceUrl": "https://www.guttmacher.org/monthly-abortion-provision-study",
-        "note": "Open diamonds are the Monthly Abortion Provision Study, not the provider census, and they leave out self-managed abortions. There is no study total for 2021 or 2022. The 2026 diamond is January\u2013July only, scaled by the share those months were of 2025 and rounded to the nearest thousand. It is not a full year.",
+        "note": "Monthly Abortion Provision Study, not the provider census. These counts leave out self-managed abortions. There is no study total for 2021 or 2022. The 2026 figure is January\u2013July only, scaled by the share those months were of 2025 and rounded to the nearest thousand. It is not a full year.",
         "points": [
           [
             "2023-07-01",
@@ -52014,7 +52014,7 @@
       "preliminary": {
         "source": "Guttmacher Institute, Monthly Abortion Provision Study",
         "sourceUrl": "https://www.guttmacher.org/monthly-abortion-provision-study",
-        "note": "Open diamond is January\u2013July 2026 from the same study, scaled by the share those months were of 2025 and rounded to the nearest thousand. It is not a full year.",
+        "note": "January\u2013July 2026 from the same study, scaled by the share those months were of 2025 and rounded to the nearest thousand. It is not a full year.",
         "points": [
           [
             "2026-07-01",
@@ -52216,7 +52216,7 @@
       "preliminary": {
         "source": "National Center for Health Statistics, National Health Interview Survey early release",
         "sourceUrl": "https://www.cdc.gov/nchs/nhis/early-release/health-insurance-coverage.html",
-        "note": "Open diamonds continue the under-65, point-in-time uninsured rate. The bars are the published 95 percent confidence intervals. The 2025 diamond is the full early-release year. The later diamond is February\u2013June 2026 only, before final weighting.",
+        "note": "Under-65, point-in-time uninsured rate. The range is the published 95 percent confidence interval. The 2025 figure is the full early-release year. The later figure is February\u2013June 2026 only, before final weighting.",
         "points": [
           [
             "2025-07-01",
@@ -52582,7 +52582,7 @@
       "preliminary": {
         "source": "Federal Bureau of Investigation, Crime Data Explorer",
         "sourceUrl": "https://cde.ucr.cjis.gov/LATEST/webapp/#/pages/home",
-        "note": "Open diamond is the 2025 annual rate scaled by the January\u2013September change in the FBI\u2019s monthly murder rates. Agencies reporting September 2026 covered 84 percent of the population. Later months were left out because coverage fell below 80 percent. This is not the FBI\u2019s annual estimate.",
+        "note": "The 2025 annual rate scaled by the January\u2013September change in the FBI\u2019s monthly murder rates. Agencies reporting September 2026 covered 84 percent of the population. Later months were left out because coverage fell below 80 percent. This is not the FBI\u2019s annual estimate.",
         "points": [
           [
             "2026-07-01",
@@ -53434,7 +53434,7 @@
       "preliminary": {
         "source": "U.S. Customs and Border Protection, Southwest Land Border Encounters",
         "sourceUrl": "https://www.cbp.gov/newsroom/stats/southwest-land-border-encounters",
-        "note": "Open diamonds are Border Patrol counts from CBP\u2019s own southwest-border file, for fiscal years the yearbook does not include yet. Ports of entry are still left out. CBP says the counts can be revised.",
+        "note": "Border Patrol counts from CBP\u2019s own southwest-border file, for fiscal years the yearbook does not include yet. Ports of entry are still left out. CBP says the counts can be revised.",
         "points": [
           [
             "2024-09-01",
@@ -53763,7 +53763,7 @@
       "preliminary": {
         "source": "Office of Homeland Security Statistics, repatriations workbook",
         "sourceUrl": "https://ohss.dhs.gov/khsm/dhs-repatriations",
-        "note": "Open diamond is fiscal 2024 removals from the OHSS workbook, the same measure as the yearbook. That workbook\u2019s fiscal 2023 removals are 177,540, beside 183,360 in the later yearbook. Fiscal 2025 in the file is only October and November, so it is not drawn.",
+        "note": "Fiscal 2024 removals from the OHSS workbook, the same measure as the yearbook. That workbook\u2019s fiscal 2023 removals are 177,540, beside 183,360 in the later yearbook. Fiscal 2025 in the file is only October and November, so it is not drawn.",
         "points": [
           [
             "2024-09-01",
@@ -54084,7 +54084,7 @@
       "preliminary": {
         "source": "Office of Homeland Security Statistics, repatriations workbook",
         "sourceUrl": "https://ohss.dhs.gov/khsm/dhs-repatriations",
-        "note": "Open diamond is fiscal 2024 enforcement returns from the same workbook. Its fiscal 2023 total is 288,820, beside 289,070 in the yearbook. A partial fiscal 2025 is not drawn.",
+        "note": "Fiscal 2024 enforcement returns from the same workbook. Its fiscal 2023 total is 288,820, beside 289,070 in the yearbook. A partial fiscal 2025 is not drawn.",
         "points": [
           [
             "2024-09-01",

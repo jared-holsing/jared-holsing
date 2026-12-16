@@ -563,7 +563,7 @@ def border_preliminary() -> dict:
     return {
         "source": "U.S. Customs and Border Protection, Southwest Land Border Encounters",
         "sourceUrl": "https://www.cbp.gov/newsroom/stats/southwest-land-border-encounters",
-        "note": "Open diamonds are Border Patrol counts from CBP’s own southwest-border file, for fiscal years the yearbook does not include yet. Ports of entry are still left out. CBP says the counts can be revised.",
+        "note": "Border Patrol counts from CBP’s own southwest-border file, for fiscal years the yearbook does not include yet. Ports of entry are still left out. CBP says the counts can be revised.",
         "points": points,
     }
 
@@ -638,7 +638,7 @@ def debt_preliminary() -> dict:
     return marker(
         "U.S. Treasury, Debt to the Penny, and Bureau of Economic Analysis Table 1.1.5",
         "https://fiscaldata.treasury.gov/datasets/debt-to-the-penny/debt-to-the-penny",
-        "Open diamond is gross federal debt on September 30, 2026, divided by the average of that fiscal year’s four quarters of GDP. "
+        "Gross federal debt on September 30, 2026, divided by the average of that fiscal year’s four quarters of GDP. "
         f"The same calculation for fiscal 2025 is {check:.1f} percent, beside 123.3 in the budget table.",
         [["2026-09-01", ratio]],
     )
@@ -665,8 +665,8 @@ def abortion_preliminary(recent: list[tuple[str, float]]) -> tuple[dict, dict]:
 
     if len(months) == 12:
         pace = total(current)
-        pace_note = "The 2026 diamond is that study’s full year, from the monthly medians."
-        recent_note = "Open diamond is the 2026 total from the same monthly file."
+        pace_note = "The 2026 figure is that study’s full year, from the monthly medians."
+        recent_note = "The 2026 total from the same monthly file."
         pace_point = ["2026-07-01", pace]
     else:
         covered = {row["month"][5:7] for row in current}
@@ -675,11 +675,11 @@ def abortion_preliminary(recent: list[tuple[str, float]]) -> tuple[dict, dict]:
         pace = int(round(raw_pace / 1000) * 1000)
         span = f"{full[0]}–{full[months[-1] - 1]}"
         pace_note = (
-            f"The 2026 diamond is {span} only, scaled by the share those months were of 2025 "
+            f"The 2026 figure is {span} only, scaled by the share those months were of 2025 "
             "and rounded to the nearest thousand. It is not a full year."
         )
         recent_note = (
-            f"Open diamond is {span} 2026 from the same study, scaled by the share those months were of 2025 "
+            f"{span} 2026 from the same study, scaled by the share those months were of 2025 "
             "and rounded to the nearest thousand. It is not a full year."
         )
         pace_point = ["2026-07-01", pace, f"{short[0]}–{short[months[-1] - 1]} pace"]
@@ -690,7 +690,7 @@ def abortion_preliminary(recent: list[tuple[str, float]]) -> tuple[dict, dict]:
     url = "https://www.guttmacher.org/monthly-abortion-provision-study"
     census = marker(
         source, url,
-        "Open diamonds are the Monthly Abortion Provision Study, not the provider census, and they leave out self-managed abortions. "
+        "Monthly Abortion Provision Study, not the provider census. These counts leave out self-managed abortions. "
         "There is no study total for 2021 or 2022. " + pace_note,
         census_points,
     )
@@ -726,7 +726,7 @@ def murder_preliminary(annual_2025: float) -> dict:
     return marker(
         "Federal Bureau of Investigation, Crime Data Explorer",
         "https://cde.ucr.cjis.gov/LATEST/webapp/#/pages/home",
-        "Open diamond is the 2025 annual rate scaled by the "
+        "The 2025 annual rate scaled by the "
         f"{full[0]}–{full[last - 1]} change in the FBI’s monthly murder rates. "
         f"Agencies reporting {full[last - 1]} 2026 covered {round(share * 100)} percent of the population. "
         "Later months were left out because coverage fell below 80 percent. This is not the FBI’s annual estimate.",
@@ -767,8 +767,8 @@ def uninsured_preliminary() -> dict:
     return marker(
         "National Center for Health Statistics, National Health Interview Survey early release",
         "https://www.cdc.gov/nchs/nhis/early-release/health-insurance-coverage.html",
-        "Open diamonds continue the under-65, point-in-time uninsured rate. The bars are the published 95 percent confidence intervals. "
-        "The 2025 diamond is the full early-release year. The later diamond is February–June 2026 only, before final weighting.",
+        "Under-65, point-in-time uninsured rate. The range is the published 95 percent confidence interval. "
+        "The 2025 figure is the full early-release year. The later figure is February–June 2026 only, before final weighting.",
         [
             ["2025-07-01", full[0], full[1], full[2]],
             ["2026-04-01", partial[0], partial[1], partial[2], "Feb–Jun 2026"],
@@ -807,14 +807,14 @@ def repatriation_preliminary() -> tuple[dict, dict]:
     url = "https://ohss.dhs.gov/khsm/dhs-repatriations"
     removals_marker = marker(
         source, url,
-        "Open diamond is fiscal 2024 removals from the OHSS workbook, the same measure as the yearbook. "
+        "Fiscal 2024 removals from the OHSS workbook, the same measure as the yearbook. "
         f"That workbook’s fiscal 2023 removals are {int(round(totals[2023]['Removals'])):,}, beside 183,360 in the later yearbook. "
         "Fiscal 2025 in the file is only October and November, so it is not drawn.",
         removal_points,
     )
     returns_marker = marker(
         source, url,
-        "Open diamond is fiscal 2024 enforcement returns from the same workbook. "
+        "Fiscal 2024 enforcement returns from the same workbook. "
         f"Its fiscal 2023 total is {int(round(totals[2023]['Enforcement Returns'])):,}, beside 289,070 in the yearbook. "
         "A partial fiscal 2025 is not drawn.",
         return_points,
