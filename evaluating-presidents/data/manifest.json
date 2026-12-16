@@ -142,6 +142,13 @@
       "sourceUrl": "https://www.guttmacher.org/monthly-abortion-provision-study"
     },
     {
+      "id": "uninsured-long",
+      "points": 44,
+      "start": "1972-07-01",
+      "end": "2024-07-01",
+      "sourceUrl": "https://www.cdc.gov/nchs/nhis/health-insurance/Trend-HealthInsurance1968-2024.pdf"
+    },
+    {
       "id": "uninsured",
       "points": 9,
       "start": "2017-03-01",
@@ -164,9 +171,9 @@
     },
     {
       "id": "overdose",
-      "points": 138,
+      "points": 139,
       "start": "2015-01-01",
-      "end": "2026-06-01",
+      "end": "2026-07-01",
       "sourceUrl": "https://data.cdc.gov/NCHS/VSRR-Provisional-Drug-Overdose-Death-Counts/xkb8-kh2a"
     },
     {

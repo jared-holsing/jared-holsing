@@ -27,7 +27,7 @@
     { party: "D", start: "2021-01-20", end: "2025-01-20" },
     { party: "R", start: "2025-01-20", end: "2099-01-20" }
   ];
-  var PARTY_FILL = { D: "#f3cfcf", R: "#d5e3f5" };
+  var PARTY_FILL = { D: "#d5e3f5", R: "#f3cfcf" };
   var RANGES = [
     { id: "5", years: 5, label: "5" },
     { id: "10", years: 10, label: "10" },
@@ -159,10 +159,12 @@
     var values = hasPoints ? points.map(function (point) { return point[1]; }) : [0, 1];
     var low = Math.min.apply(null, values);
     var high = Math.max.apply(null, values);
-    var padValue = (high - low) * 0.08 || Math.abs(high) * 0.08 || 1;
-    var min = low - padValue;
-    var max = high + padValue;
-    if (low >= 0 && min < 0) min = 0;
+    var min = Math.min(0, low);
+    var max = Math.max(0, high);
+    var padValue = (max - min) * 0.06 || 1;
+    if (low < 0) min = low - padValue;
+    if (high > 0) max = high + padValue;
+    if (max === min) max = min + 1;
 
     function x(iso) {
       return pad.left + ((stamp(iso) - t0) / (t1 - t0)) * plotWidth;

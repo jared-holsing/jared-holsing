@@ -16,6 +16,7 @@ import io
 import json
 import statistics
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from collections import defaultdict
@@ -454,6 +455,43 @@ def uninsured_rate() -> list[tuple[str, float]]:
     return points
 
 
+def nhis_under65_uninsured() -> list[tuple[str, float]]:
+    urls = [
+        "https://www.cdc.gov/nchs/nhis/health-insurance/Trend-HealthInsurance1968-2024.pdf",
+        "https://portugues.cdc.gov/nchs/nhis/health-insurance/Trend-HealthInsurance1968-2024.pdf",
+    ]
+    raw = None
+    for url in urls:
+        try:
+            candidate = fetch(url)
+        except urllib.error.URLError:
+            continue
+        if candidate[:4] == b"%PDF":
+            raw = candidate
+            break
+    if raw is None:
+        raise SystemExit("NHIS long-term insurance table could not be downloaded.")
+    document = pymupdf.open(stream=raw, filetype="pdf")
+    points = []
+    for page in document[:2]:
+        years = []
+        rates = []
+        for word in page.get_text("words"):
+            text = str(word[4])
+            if word[0] < 90 and text.isdigit() and len(text) == 4:
+                years.append((word[1], int(text)))
+            elif 660 <= word[0] <= 730 and text.replace(".", "", 1).isdigit() and "." in text:
+                rates.append((word[1], float(text)))
+        for y_pos, year in years:
+            nearby = [value for rate_y, value in rates if abs(rate_y - y_pos) <= 2]
+            if len(nearby) == 1 and 0 < nearby[0] < 40:
+                points.append((f"{year}-07-01", nearby[0]))
+    points.sort()
+    if len(points) < 40:
+        raise SystemExit(f"NHIS uninsured table parsed only {len(points)} years")
+    return points
+
+
 def care_cost() -> list[tuple[str, float]]:
     rows = socrata(
         "dmzy-x2ad",
@@ -539,6 +577,7 @@ def build() -> dict:
     murders = murder_rates()
     overdoses = overdose_deaths()
     uninsured = uninsured_rate()
+    uninsured_long = nhis_under65_uninsured()
     delayed_care = care_cost()
     border = southwest_border()
     removals, returns = repatriations()
@@ -579,6 +618,11 @@ def build() -> dict:
     require(value_on(overdoses, "2024-12-01") < value_on(overdoses, "2023-12-01"), "2024 overdoses did not fall")
     require(value_on(overdoses, "2025-12-01") < value_on(overdoses, "2024-12-01"), "2025 overdoses did not fall")
     require(value_on(uninsured, "2025-03-01") == 7.9, "2025 uninsured rate was not 7.9")
+    require(value_on(uninsured_long, "1972-07-01") == 16.7, "1972 under-65 uninsured rate was not 16.7")
+    require(value_on(uninsured_long, "1980-07-01") == 12.0, "1980 under-65 uninsured rate was not 12.0")
+    require(value_on(uninsured_long, "2010-07-01") == 18.2, "2010 under-65 uninsured rate was not 18.2")
+    require(value_on(uninsured_long, "2024-07-01") == 9.9, "2024 under-65 uninsured rate was not 9.9")
+    require(value_on(uninsured_long, "1968-07-01") is None, "1968 should not have an uninsured rate")
     require(value_on(delayed_care, "2010-07-01") == 10.9, "2010 cost-related care gap was not 10.9")
     require(value_on(border, "1960-09-01") == 21022, "FY1960 southwest border total was not 21,022")
     require(value_on(border, "2020-09-01") == 400651, "FY2020 southwest border total was not 400,651")
@@ -748,11 +792,19 @@ def build() -> dict:
             0, recent_abortions,
         ),
         series_record(
+            "uninsured-long", "healthcare", "People under 65 without insurance",
+            "Percent of people under 65", "Annual", "Not seasonally adjusted",
+            "National Center for Health Statistics, National Health Interview Survey, long-term trends, 1968–2024",
+            "https://www.cdc.gov/nchs/nhis/health-insurance/Trend-HealthInsurance1968-2024.pdf",
+            "Uninsured at the time of the interview, for people under 65. The published uninsured column starts in 1972, and some early years were skipped. This is not the Census series below, and a 2019 questionnaire redesign means the ends of the line are not perfectly comparable.",
+            1, uninsured_long,
+        ),
+        series_record(
             "uninsured", "healthcare", "People without health insurance",
             "Percent of all people", "Annual", "Not seasonally adjusted",
             "U.S. Census Bureau, Current Population Survey, Table HHI-01",
             "https://www.census.gov/data/tables/time-series/demo/health-insurance/historical-series/hic.html",
-            "The share without any health insurance. This Census series starts in 2017. Earlier Census insurance questions are not comparable, so they are not attached.",
+            "The share of people of all ages without health insurance for the whole year. Census redesigned this question, so the comparable series starts in 2017. It is not joined to the under-65 line above.",
             1, uninsured,
         ),
         series_record(

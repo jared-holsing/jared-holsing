@@ -51177,7 +51177,7 @@
         ],
         [
           "2026-12-01",
-          6925.0098
+          6931.0801
         ]
       ]
     },
@@ -51978,6 +51978,196 @@
       ]
     },
     {
+      "id": "uninsured-long",
+      "tab": "healthcare",
+      "title": "People under 65 without insurance",
+      "unit": "Percent of people under 65",
+      "frequency": "Annual",
+      "adjustment": "Not seasonally adjusted",
+      "source": "National Center for Health Statistics, National Health Interview Survey, long-term trends, 1968\u20132024",
+      "sourceUrl": "https://www.cdc.gov/nchs/nhis/health-insurance/Trend-HealthInsurance1968-2024.pdf",
+      "note": "Uninsured at the time of the interview, for people under 65. The published uninsured column starts in 1972, and some early years were skipped. This is not the Census series below, and a 2019 questionnaire redesign means the ends of the line are not perfectly comparable.",
+      "decimals": 1,
+      "points": [
+        [
+          "1972-07-01",
+          16.7
+        ],
+        [
+          "1974-07-01",
+          13.1
+        ],
+        [
+          "1976-07-01",
+          14.1
+        ],
+        [
+          "1978-07-01",
+          12.0
+        ],
+        [
+          "1980-07-01",
+          12.0
+        ],
+        [
+          "1982-07-01",
+          13.9
+        ],
+        [
+          "1984-07-01",
+          14.6
+        ],
+        [
+          "1986-07-01",
+          14.5
+        ],
+        [
+          "1989-07-01",
+          15.0
+        ],
+        [
+          "1990-07-01",
+          15.6
+        ],
+        [
+          "1991-07-01",
+          17.2
+        ],
+        [
+          "1992-07-01",
+          16.4
+        ],
+        [
+          "1993-07-01",
+          16.8
+        ],
+        [
+          "1994-07-01",
+          17.8
+        ],
+        [
+          "1995-07-01",
+          16.3
+        ],
+        [
+          "1996-07-01",
+          16.7
+        ],
+        [
+          "1997-07-01",
+          17.5
+        ],
+        [
+          "1998-07-01",
+          16.6
+        ],
+        [
+          "1999-07-01",
+          16.1
+        ],
+        [
+          "2000-07-01",
+          16.8
+        ],
+        [
+          "2001-07-01",
+          16.1
+        ],
+        [
+          "2002-07-01",
+          16.5
+        ],
+        [
+          "2003-07-01",
+          16.5
+        ],
+        [
+          "2004-07-01",
+          16.4
+        ],
+        [
+          "2005-07-01",
+          16.4
+        ],
+        [
+          "2006-07-01",
+          17.0
+        ],
+        [
+          "2007-07-01",
+          16.6
+        ],
+        [
+          "2008-07-01",
+          16.8
+        ],
+        [
+          "2009-07-01",
+          17.5
+        ],
+        [
+          "2010-07-01",
+          18.2
+        ],
+        [
+          "2011-07-01",
+          17.2
+        ],
+        [
+          "2012-07-01",
+          16.9
+        ],
+        [
+          "2013-07-01",
+          16.7
+        ],
+        [
+          "2014-07-01",
+          13.3
+        ],
+        [
+          "2015-07-01",
+          10.6
+        ],
+        [
+          "2016-07-01",
+          10.3
+        ],
+        [
+          "2017-07-01",
+          10.7
+        ],
+        [
+          "2018-07-01",
+          11.0
+        ],
+        [
+          "2019-07-01",
+          12.0
+        ],
+        [
+          "2020-07-01",
+          11.5
+        ],
+        [
+          "2021-07-01",
+          10.3
+        ],
+        [
+          "2022-07-01",
+          10.2
+        ],
+        [
+          "2023-07-01",
+          8.9
+        ],
+        [
+          "2024-07-01",
+          9.9
+        ]
+      ]
+    },
+    {
       "id": "uninsured",
       "tab": "healthcare",
       "title": "People without health insurance",
@@ -51986,7 +52176,7 @@
       "adjustment": "Not seasonally adjusted",
       "source": "U.S. Census Bureau, Current Population Survey, Table HHI-01",
       "sourceUrl": "https://www.census.gov/data/tables/time-series/demo/health-insurance/historical-series/hic.html",
-      "note": "The share without any health insurance. This Census series starts in 2017. Earlier Census insurance questions are not comparable, so they are not attached.",
+      "note": "The share of people of all ages without health insurance for the whole year. Census redesigned this question, so the comparable series starts in 2017. It is not joined to the under-65 line above.",
       "decimals": 1,
       "points": [
         [
@@ -52865,27 +53055,31 @@
         ],
         [
           "2026-01-01",
-          69682.0
+          69679.0
         ],
         [
           "2026-02-01",
-          68992.0
+          69031.0
         ],
         [
           "2026-03-01",
-          67670.0
+          67770.0
         ],
         [
           "2026-04-01",
-          66636.0
+          66801.0
         ],
         [
           "2026-05-01",
-          65720.0
+          65997.0
         ],
         [
           "2026-06-01",
-          64433.0
+          64932.0
+        ],
+        [
+          "2026-07-01",
+          64229.0
         ]
       ]
     },

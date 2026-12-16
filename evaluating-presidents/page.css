@@ -130,8 +130,8 @@ body {
   border: 1px solid rgba(28, 28, 26, 0.22);
 }
 
-.party-legend .dem { background: #f3cfcf; }
-.party-legend .rep { background: #d5e3f5; }
+.party-legend .dem { background: #d5e3f5; }
+.party-legend .rep { background: #f3cfcf; }
 
 @media (max-width: 720px) {
   .econ-controls {
