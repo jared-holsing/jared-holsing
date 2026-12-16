@@ -1,0 +1,124 @@
+{
+  "updated": "2026-12-16",
+  "series": [
+    {
+      "id": "cpi-level",
+      "points": 958,
+      "start": "1947-01-01",
+      "end": "2026-11-01",
+      "sourceUrl": "https://data.bls.gov/timeseries/CUSR0000SA0"
+    },
+    {
+      "id": "cpi-change",
+      "points": 1042,
+      "start": "1940-01-01",
+      "end": "2026-11-01",
+      "sourceUrl": "https://data.bls.gov/timeseries/CUUR0000SA0"
+    },
+    {
+      "id": "food-level",
+      "points": 898,
+      "start": "1952-01-01",
+      "end": "2026-11-01",
+      "sourceUrl": "https://data.bls.gov/timeseries/CUSR0000SAF11"
+    },
+    {
+      "id": "food-change",
+      "points": 946,
+      "start": "1948-01-01",
+      "end": "2026-11-01",
+      "sourceUrl": "https://data.bls.gov/timeseries/CUUR0000SAF11"
+    },
+    {
+      "id": "gasoline",
+      "points": 611,
+      "start": "1976-01-01",
+      "end": "2026-11-01",
+      "sourceUrl": "https://data.bls.gov/timeseries/APU000074714"
+    },
+    {
+      "id": "rent",
+      "points": 550,
+      "start": "1981-01-01",
+      "end": "2026-11-01",
+      "sourceUrl": "https://data.bls.gov/timeseries/CUSR0000SEHA"
+    },
+    {
+      "id": "mortgage",
+      "points": 669,
+      "start": "1971-04-01",
+      "end": "2026-12-01",
+      "sourceUrl": "https://www.freddiemac.com/pmms"
+    },
+    {
+      "id": "houses",
+      "points": 429,
+      "start": "1991-01-01",
+      "end": "2026-09-01",
+      "sourceUrl": "https://www.fhfa.gov/data/hpi"
+    },
+    {
+      "id": "pce-change",
+      "points": 315,
+      "start": "1948-03-01",
+      "end": "2026-09-01",
+      "sourceUrl": "https://apps.bea.gov/iTable/?reqid=19&step=3&isuri=1&nipa_table_list=2.3.4&categories=survey"
+    },
+    {
+      "id": "unemployment",
+      "points": 946,
+      "start": "1948-01-01",
+      "end": "2026-11-01",
+      "sourceUrl": "https://data.bls.gov/timeseries/LNS14000000"
+    },
+    {
+      "id": "payrolls",
+      "points": 1055,
+      "start": "1939-01-01",
+      "end": "2026-11-01",
+      "sourceUrl": "https://data.bls.gov/timeseries/CES0000000001"
+    },
+    {
+      "id": "manufacturing",
+      "points": 1055,
+      "start": "1939-01-01",
+      "end": "2026-11-01",
+      "sourceUrl": "https://data.bls.gov/timeseries/CES3000000001"
+    },
+    {
+      "id": "wages",
+      "points": 754,
+      "start": "1964-01-01",
+      "end": "2026-11-01",
+      "sourceUrl": "https://data.bls.gov/timeseries/CES0500000008"
+    },
+    {
+      "id": "income",
+      "points": 319,
+      "start": "1947-03-01",
+      "end": "2026-09-01",
+      "sourceUrl": "https://apps.bea.gov/iTable/?reqid=19&step=3&isuri=1&nipa_table_list=7.1&categories=survey"
+    },
+    {
+      "id": "gdp",
+      "points": 319,
+      "start": "1947-03-01",
+      "end": "2026-09-01",
+      "sourceUrl": "https://apps.bea.gov/iTable/?reqid=19&step=3&isuri=1&nipa_table_list=7.1&categories=survey"
+    },
+    {
+      "id": "spx",
+      "points": 1873,
+      "start": "1871-01-01",
+      "end": "2026-12-01",
+      "sourceUrl": "http://www.econ.yale.edu/~shiller/data.htm"
+    },
+    {
+      "id": "debt",
+      "points": 86,
+      "start": "1940-09-01",
+      "end": "2025-09-01",
+      "sourceUrl": "https://www.whitehouse.gov/omb/information-resources/budget/historical-tables/"
+    }
+  ]
+}
