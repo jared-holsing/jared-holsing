@@ -14,6 +14,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import re
 import statistics
 import time
 import urllib.error
@@ -541,6 +542,32 @@ def southwest_border() -> list[tuple[str, float]]:
     return points
 
 
+def border_preliminary() -> dict:
+    page = fetch("https://www.cbp.gov/document/stats/southwest-land-border-encounters").decode("utf-8", "replace")
+    links = re.findall(r'href="(/sites/default/files/\d{4}-\d{2}/sbo-encounters[^"]+\.csv)"', page)
+    if not links:
+        raise SystemExit("CBP southwest encounters page has no dated CSV.")
+    raw = fetch("https://www.cbp.gov" + max(links)).decode("utf-8-sig")
+    totals: dict[int, int] = {}
+    for row in csv.DictReader(io.StringIO(raw)):
+        year_text = row["Fiscal Year"].strip()
+        if not year_text.isdigit() or int(year_text) <= 2023:
+            continue
+        if row["Component"] != "U.S. Border Patrol":
+            continue
+        year = int(year_text)
+        totals[year] = totals.get(year, 0) + int(row["Encounter Count"])
+    points = [[f"{year}-09-01", totals[year]] for year in sorted(totals)]
+    if len(points) < 3:
+        raise SystemExit(f"CBP later border years were {points}")
+    return {
+        "source": "U.S. Customs and Border Protection, Southwest Land Border Encounters",
+        "sourceUrl": "https://www.cbp.gov/newsroom/stats/southwest-land-border-encounters",
+        "note": "Open diamonds are Border Patrol counts from CBP’s own southwest-border file, for fiscal years the yearbook does not include yet. Ports of entry are still left out. CBP says the counts can be revised.",
+        "points": points,
+    }
+
+
 def repatriations() -> tuple[list[tuple[str, float]], list[tuple[str, float]]]:
     raw = fetch(
         "https://ohss.dhs.gov/system/files/2026-08/2026_0806_ohss_yearbook_enforcement_fy2023.xlsx"
@@ -580,6 +607,7 @@ def build() -> dict:
     uninsured_long = nhis_under65_uninsured()
     delayed_care = care_cost()
     border = southwest_border()
+    border_later = border_preliminary()
     removals, returns = repatriations()
 
     june_2022 = value_on(cpi_change, "2022-06-01")
@@ -627,6 +655,10 @@ def build() -> dict:
     require(value_on(border, "1960-09-01") == 21022, "FY1960 southwest border total was not 21,022")
     require(value_on(border, "2020-09-01") == 400651, "FY2020 southwest border total was not 400,651")
     require(value_on(border, "2022-09-01") > 2_000_000, "FY2022 southwest border total is missing")
+    later = {point[0]: point[1] for point in border_later["points"]}
+    require(later.get("2024-09-01") == 1_530_523, f"FY2024 Border Patrol total was {later.get('2024-09-01')}")
+    require(later.get("2025-09-01") == 237_538, f"FY2025 Border Patrol total was {later.get('2025-09-01')}")
+    require(later.get("2026-09-01") == 98_705, f"FY2026 Border Patrol total was {later.get('2026-09-01')}")
     require(value_on(removals, "1950-09-01") == 10200, "FY1950 removals were not 10,200")
     require(value_on(returns, "1954-09-01") == 1074280, "FY1954 enforcement returns were not 1,074,280")
 
@@ -856,6 +888,9 @@ def build() -> dict:
             0, returns,
         ),
     ]
+    for record in series:
+        if record["id"] == "border":
+            record["preliminary"] = border_later
     return {
         "updated": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         "series": series,

@@ -51177,7 +51177,7 @@
         ],
         [
           "2026-12-01",
-          6931.0801
+          6939.3301
         ]
       ]
     },
@@ -53351,7 +53351,26 @@
           "2023-09-01",
           2045840.0
         ]
-      ]
+      ],
+      "preliminary": {
+        "source": "U.S. Customs and Border Protection, Southwest Land Border Encounters",
+        "sourceUrl": "https://www.cbp.gov/newsroom/stats/southwest-land-border-encounters",
+        "note": "Open diamonds are Border Patrol counts from CBP\u2019s own southwest-border file, for fiscal years the yearbook does not include yet. Ports of entry are still left out. CBP says the counts can be revised.",
+        "points": [
+          [
+            "2024-09-01",
+            1530523
+          ],
+          [
+            "2025-09-01",
+            237538
+          ],
+          [
+            "2026-09-01",
+            98705
+          ]
+        ]
+      }
     },
     {
       "id": "removals",

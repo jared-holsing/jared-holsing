@@ -79,6 +79,11 @@
     var present = AXIS_START;
     state.data.series.forEach(function (series) {
       var end = series.points[series.points.length - 1][0];
+      if (series.preliminary) {
+        series.preliminary.points.forEach(function (point) {
+          if (point[0] > end) end = point[0];
+        });
+      }
       if (end > present) present = end;
     });
     var chosen = RANGES.filter(function (item) { return item.id === state.range; })[0];
@@ -94,6 +99,17 @@
   function pointsInWindow(series, bounds) {
     return series.points.filter(function (point) {
       return point[0] >= bounds.start && point[0] <= bounds.end;
+    });
+  }
+
+  function preliminaryInWindow(series, bounds) {
+    if (!series.preliminary) return [];
+    return series.preliminary.points.filter(function (point) {
+      return point[0] >= bounds.start && point[0] <= bounds.end;
+    }).map(function (point) {
+      var marked = [point[0], point[1]];
+      marked.preliminary = true;
+      return marked;
     });
   }
 
@@ -156,7 +172,10 @@
     var t1 = stamp(bounds.end);
     if (t1 <= t0) t1 = t0 + 1;
     var hasPoints = points.length > 0;
-    var values = hasPoints ? points.map(function (point) { return point[1]; }) : [0, 1];
+    var prelim = preliminaryInWindow(series, bounds);
+    var values = hasPoints ? points.map(function (point) { return point[1]; }) : [];
+    prelim.forEach(function (point) { values.push(point[1]); });
+    if (!values.length) values = [0, 1];
     var low = Math.min.apply(null, values);
     var high = Math.max.apply(null, values);
     var min = Math.min(0, low);
@@ -259,7 +278,42 @@
       dot.setAttribute("cx", x(points[points.length - 1][0]));
       dot.setAttribute("cy", y(points[points.length - 1][1]));
       svg.appendChild(dot);
-    } else {
+    }
+
+    if (prelim.length) {
+      var anchor = null;
+      points.forEach(function (point) {
+        if (point[0] <= prelim[0][0]) anchor = point;
+      });
+      var chain = anchor ? [anchor].concat(prelim) : prelim;
+      var estimate = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      estimate.setAttribute("fill", "none");
+      estimate.setAttribute("stroke", "#1c1c1a");
+      estimate.setAttribute("stroke-width", "1.5");
+      estimate.setAttribute("stroke-dasharray", "5 4");
+      estimate.setAttribute("d", chain.map(function (point, index) {
+        return (index ? "L" : "M") + x(point[0]).toFixed(2) + " " + y(point[1]).toFixed(2);
+      }).join(" "));
+      svg.appendChild(estimate);
+      prelim.forEach(function (point) {
+        var cx = x(point[0]);
+        var cy = y(point[1]);
+        var size = 6;
+        var mark = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+        mark.setAttribute("points", [
+          [cx, cy - size],
+          [cx + size, cy],
+          [cx, cy + size],
+          [cx - size, cy]
+        ].map(function (pair) { return pair[0].toFixed(2) + "," + pair[1].toFixed(2); }).join(" "));
+        mark.setAttribute("fill", "#fffdf8");
+        mark.setAttribute("stroke", "#1c1c1a");
+        mark.setAttribute("stroke-width", "1.6");
+        svg.appendChild(mark);
+      });
+    }
+
+    if (!hasPoints && !prelim.length) {
       var message = document.createElementNS("http://www.w3.org/2000/svg", "text");
       message.setAttribute("x", pad.left + plotWidth / 2);
       message.setAttribute("y", pad.top + plotHeight / 2);
@@ -279,17 +333,18 @@
     hit.setAttribute("fill", "transparent");
     svg.appendChild(hit);
 
-    svg._econ = { points: points, x: x, y: y, pad: pad };
+    svg._econ = { points: points, preliminary: prelim, x: x, y: y, pad: pad };
   }
 
   function nearest(svg, clientX) {
     var info = svg._econ;
     var rect = svg.getBoundingClientRect();
     var local = ((clientX - rect.left) / rect.width) * 720;
-    if (!info.points.length) return null;
-    var best = info.points[0];
+    var candidates = info.points.concat(info.preliminary || []);
+    if (!candidates.length) return null;
+    var best = candidates[0];
     var bestDist = Infinity;
-    info.points.forEach(function (point) {
+    candidates.forEach(function (point) {
       var dist = Math.abs(info.x(point[0]) - local);
       if (dist < bestDist) {
         best = point;
@@ -300,8 +355,9 @@
   }
 
   function setReadout(card, series, point) {
-    card.querySelector(".chart-readout").textContent =
-      formatValue(point[1], series.decimals) + " · " + formatWhen(point[0], series);
+    var text = formatValue(point[1], series.decimals) + " · " + formatWhen(point[0], series);
+    if (point.preliminary) text += " · preliminary";
+    card.querySelector(".chart-readout").textContent = text;
   }
 
   function renderSeries(card, series) {
@@ -317,7 +373,10 @@
       notes.push("The line starts in " + formatWhen(series.points[0][0], series) + ". The axis still begins in " + bounds.start.slice(0, 4) + ".");
     }
     var last = series.points[series.points.length - 1][0];
-    if (stamp(bounds.end) - stamp(last) > 500 * 24 * 60 * 60 * 1000) {
+    var extendsLater = series.preliminary && series.preliminary.points.some(function (point) {
+      return point[0] > last;
+    });
+    if (!extendsLater && stamp(bounds.end) - stamp(last) > 500 * 24 * 60 * 60 * 1000) {
       notes.push("The latest point is " + formatWhen(last, series) + ".");
     }
     var note = card.querySelector(".chart-note");
@@ -424,6 +483,13 @@
       caption.appendChild(note);
       caption.appendChild(startNote);
       caption.appendChild(source);
+      if (series.preliminary) {
+        var prelimNote = document.createElement("p");
+        prelimNote.className = "chart-meta";
+        prelimNote.appendChild(document.createTextNode(series.preliminary.note + " "));
+        link(prelimNote, series.preliminary.sourceUrl, series.preliminary.source);
+        caption.appendChild(prelimNote);
+      }
       card.appendChild(title);
       card.appendChild(readout);
       card.appendChild(svg);
@@ -435,7 +501,7 @@
         if (!point) return;
         setReadout(card, series, point);
         var dot = svg.querySelector("circle");
-        if (dot && svg._econ) {
+        if (dot && svg._econ && !point.preliminary) {
           dot.setAttribute("cx", svg._econ.x(point[0]));
           dot.setAttribute("cy", svg._econ.y(point[1]));
         }
@@ -474,7 +540,7 @@
     renderAll();
   }
 
-  fetch("data/series.json")
+  fetch("data/series.json?v=5")
     .then(function (response) {
       if (!response.ok) throw new Error(String(response.status));
       return response.json();
