@@ -82,19 +82,26 @@ body {
 }
 
 .tabs {
-  align-items: flex-end;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
   gap: 0.28rem 0.2rem;
   border-bottom: 1px solid rgba(28, 28, 26, 0.4);
 }
 
 .tabs button {
-  flex: 0 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 2.15rem;
   margin-bottom: -1px;
-  padding: 0.42rem 0.72rem 0.34rem;
+  padding: 0.42rem 0.4rem 0.34rem;
   border: 1px solid rgba(28, 28, 26, 0.32);
   border-radius: 5px 5px 0 0;
   background: rgba(28, 28, 26, 0.06);
   color: rgba(28, 28, 26, 0.72);
+  text-align: center;
 }
 
 .tabs button[aria-selected="true"] {
@@ -143,7 +150,7 @@ body {
       "legend";
   }
 
-  .tabs button { flex: 1 1 calc(50% - 0.2rem); }
+  .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .tabs button:focus-visible,
