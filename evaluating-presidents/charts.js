@@ -332,6 +332,7 @@
   }
 
   function showTab(id) {
+    var switching = state.tab !== id;
     state.tab = id;
     tabsEl.querySelectorAll("button").forEach(function (button) {
       var selected = button.dataset.tab === id;
@@ -342,6 +343,7 @@
       panel.hidden = panel.dataset.tab !== id;
     });
     if (history.replaceState) history.replaceState(null, "", "#" + id);
+    if (switching) window.scrollTo(0, 0);
   }
 
   function buildControls() {
