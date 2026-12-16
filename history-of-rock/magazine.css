@@ -618,6 +618,10 @@ html { scroll-behavior: smooth; }
   .chapter > .steps {
     grid-column: 1;
   }
+  #streams > .prose:last-of-type {
+    grid-column: 1 / -1;
+    max-width: 46rem;
+  }
 }
 
 @media (max-width: 640px) {
