@@ -627,7 +627,7 @@
     renderAll();
   }
 
-  fetch("data/series.json?v=7")
+  fetch("data/series.json?v=10")
     .then(function (response) {
       if (!response.ok) throw new Error(String(response.status));
       return response.json();
