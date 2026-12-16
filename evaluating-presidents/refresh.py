@@ -586,6 +586,242 @@ def repatriations() -> tuple[list[tuple[str, float]], list[tuple[str, float]]]:
     return removals, returns
 
 
+def marker(source: str, source_url: str, note: str, points: list) -> dict:
+    if len(points) < 1:
+        raise SystemExit(f"No preliminary points for {source}")
+    return {"source": source, "sourceUrl": source_url, "note": note, "points": points}
+
+
+def osf_named(node: str, folder: str, filename: str) -> bytes:
+    root = json.loads(fetch(f"https://api.osf.io/v2/nodes/{node}/files/osfstorage/?page[size]=50"))
+    folder_item = next((item for item in root["data"] if item["attributes"]["name"] == folder), None)
+    if folder_item is None:
+        raise SystemExit(f"OSF node {node} has no folder {folder}")
+    listing = json.loads(fetch(folder_item["relationships"]["files"]["links"]["related"]["href"]))
+    file_item = next((item for item in listing["data"] if item["attributes"]["name"] == filename), None)
+    if file_item is None:
+        raise SystemExit(f"OSF folder {folder} has no file {filename}")
+    return fetch(file_item["links"]["download"])
+
+
+def debt_preliminary() -> dict:
+    def debt_on(day: str) -> float:
+        query = urllib.parse.urlencode({
+            "filter": f"record_date:eq:{day}",
+            "fields": "record_date,tot_pub_debt_out_amt",
+        })
+        document = json.loads(fetch(
+            "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_to_penny?" + query
+        ))
+        if not document["data"]:
+            raise SystemExit(f"Treasury has no debt figure for {day}")
+        return float(document["data"][0]["tot_pub_debt_out_amt"]) / 1_000_000
+
+    bea = json.loads(fetch(
+        "https://api.db.nomics.world/v22/series/BEA/NIPA-T10105/A191RC-Q?observations=1&metadata=false"
+    ))
+    doc = bea["series"]["docs"][0]
+    quarters = {
+        period: value
+        for period, value in zip(doc["period"], doc["value"])
+        if isinstance(value, (int, float))
+    }
+
+    def fiscal_gdp(year: int) -> float:
+        keys = [f"{year - 1}-Q4", f"{year}-Q1", f"{year}-Q2", f"{year}-Q3"]
+        return sum(quarters[key] for key in keys) / 4
+
+    check = debt_on("2025-09-30") / fiscal_gdp(2025) * 100
+    require(123.2 <= check <= 123.8, f"FY2025 debt check was {check:.2f}, not about 123.3")
+    ratio = round(debt_on("2026-09-30") / fiscal_gdp(2026) * 100, 1)
+    require(118 <= ratio <= 135, f"FY2026 debt ratio was {ratio}")
+    return marker(
+        "U.S. Treasury, Debt to the Penny, and Bureau of Economic Analysis Table 1.1.5",
+        "https://fiscaldata.treasury.gov/datasets/debt-to-the-penny/debt-to-the-penny",
+        "Open diamond is gross federal debt on September 30, 2026, divided by the average of that fiscal year’s four quarters of GDP. "
+        f"The same calculation for fiscal 2025 is {check:.1f} percent, beside 123.3 in the budget table.",
+        [["2026-09-01", ratio]],
+    )
+
+
+def abortion_preliminary(recent: list[tuple[str, float]]) -> tuple[dict, dict]:
+    text = osf_named("k4x7t", "CSV and Excel", "MonthlyAbortionProvisionMonthly.csv").decode("utf-8-sig")
+    grouped: dict[str, list[dict[str, str]]] = defaultdict(list)
+    for row in csv.DictReader(io.StringIO(text)):
+        if row["state"] == "US":
+            grouped[row["month"][:4]].append(row)
+    for rows in grouped.values():
+        rows.sort(key=lambda row: row["month"])
+    prior = grouped.get("2025") or []
+    current = grouped.get("2026") or []
+    require(len(prior) == 12, f"2025 monthly abortion rows were {len(prior)}")
+    months = [int(row["month"][5:7]) for row in current]
+    require(months == list(range(1, len(months) + 1)) and len(months) >= 6, f"2026 abortion months were {months}")
+    short = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    full = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+
+    def total(rows: list[dict[str, str]]) -> int:
+        return sum(int(row["median"]) for row in rows)
+
+    if len(months) == 12:
+        pace = total(current)
+        pace_note = "The 2026 diamond is that study’s full year, from the monthly medians."
+        recent_note = "Open diamond is the 2026 total from the same monthly file."
+        pace_point = ["2026-07-01", pace]
+    else:
+        covered = {row["month"][5:7] for row in current}
+        part = total([row for row in prior if row["month"][5:7] in covered])
+        raw_pace = total(current) * total(prior) / part
+        pace = int(round(raw_pace / 1000) * 1000)
+        span = f"{full[0]}–{full[months[-1] - 1]}"
+        pace_note = (
+            f"The 2026 diamond is {span} only, scaled by the share those months were of 2025 "
+            "and rounded to the nearest thousand. It is not a full year."
+        )
+        recent_note = (
+            f"Open diamond is {span} 2026 from the same study, scaled by the share those months were of 2025 "
+            "and rounded to the nearest thousand. It is not a full year."
+        )
+        pace_point = ["2026-07-01", pace, f"{short[0]}–{short[months[-1] - 1]} pace"]
+    require(pace == 1_151_000, f"2026 abortion pace was {pace}")
+    census_points = [[stamp, value] for stamp, value in recent]
+    census_points.append(pace_point)
+    source = "Guttmacher Institute, Monthly Abortion Provision Study"
+    url = "https://www.guttmacher.org/monthly-abortion-provision-study"
+    census = marker(
+        source, url,
+        "Open diamonds are the Monthly Abortion Provision Study, not the provider census, and they leave out self-managed abortions. "
+        "There is no study total for 2021 or 2022. " + pace_note,
+        census_points,
+    )
+    recent_marker = marker(source, url, recent_note, [pace_point])
+    return census, recent_marker
+
+
+def murder_preliminary(annual_2025: float) -> dict:
+    document = json.loads(fetch(
+        "https://cde.ucr.cjis.gov/LATEST/summarized/national/HOM?from=01-2025&to=12-2026"
+    ))
+    rates = document["offenses"]["rates"]["United States Offenses"]
+    covered = document["populations"]["participated_population"]["United States"]
+    population = document["populations"]["population"]["United States"]
+    included = []
+    for month in range(1, 13):
+        key = f"{month:02d}-2026"
+        prev = f"{month:02d}-2025"
+        if key not in rates or prev not in rates or key not in covered:
+            break
+        if covered[key] / population[key] < 0.80:
+            break
+        included.append(month)
+    require(len(included) >= 8, f"FBI murder months with coverage were {included}")
+    this_year = sum(rates[f"{month:02d}-2026"] for month in included)
+    last_year = sum(rates[f"{month:02d}-2025"] for month in included)
+    pace = round(annual_2025 * this_year / last_year, 1)
+    require(3.0 <= pace <= 3.8, f"2026 murder pace was {pace}")
+    short = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    full = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+    last = included[-1]
+    share = covered[f"{last:02d}-2026"] / population[f"{last:02d}-2026"]
+    return marker(
+        "Federal Bureau of Investigation, Crime Data Explorer",
+        "https://cde.ucr.cjis.gov/LATEST/webapp/#/pages/home",
+        "Open diamond is the 2025 annual rate scaled by the "
+        f"{full[0]}–{full[last - 1]} change in the FBI’s monthly murder rates. "
+        f"Agencies reporting {full[last - 1]} 2026 covered {round(share * 100)} percent of the population. "
+        "Later months were left out because coverage fell below 80 percent. This is not the FBI’s annual estimate.",
+        [["2026-07-01", pace, f"{short[0]}–{short[last - 1]} pace"]],
+    )
+
+
+def uninsured_preliminary() -> dict:
+    raw = None
+    for url in (
+        "https://portugues.cdc.gov/nchs/data/nhis/earlyrelease/insur202612.pdf",
+        "https://www.cdc.gov/nchs/data/nhis/earlyrelease/insur202612.pdf",
+    ):
+        try:
+            raw = fetch(url)
+            break
+        except urllib.error.URLError:
+            continue
+    if raw is None:
+        raise SystemExit("NHIS early-release insurance PDF did not download.")
+    document = pymupdf.open(stream=raw, filetype="pdf")
+    text = "\n".join(page.get_text() for page in document).replace("\u2013", "-").replace("\u2014", "-")
+    start = text.find("Younger than 65")
+    end = text.find("0-17", start)
+    if start < 0 or end < 0:
+        raise SystemExit("NHIS early release has no under-65 block.")
+    found = {}
+    for year, value, low, high in re.findall(
+        r"(20\d\d(?: \(Feb-Jun\))?)\s+([0-9]+\.[0-9])\s+\(([0-9]+\.[0-9])-([0-9]+\.[0-9])\)",
+        text[start:end],
+    ):
+        found[year] = (float(value), float(low), float(high))
+    require(found.get("2024") == (9.9, 9.3, 10.5), f"NHIS 2024 under-65 check was {found.get('2024')}")
+    full = found.get("2025")
+    partial = found.get("2026 (Feb-Jun)")
+    require(full == (10.0, 9.3, 10.7), f"NHIS 2025 under-65 was {full}")
+    require(partial == (10.7, 9.8, 11.7), f"NHIS early 2026 under-65 was {partial}")
+    return marker(
+        "National Center for Health Statistics, National Health Interview Survey early release",
+        "https://www.cdc.gov/nchs/nhis/early-release/health-insurance-coverage.html",
+        "Open diamonds continue the under-65, point-in-time uninsured rate. The bars are the published 95 percent confidence intervals. "
+        "The 2025 diamond is the full early-release year. The later diamond is February–June 2026 only, before final weighting.",
+        [
+            ["2025-07-01", full[0], full[1], full[2]],
+            ["2026-04-01", partial[0], partial[1], partial[2], "Feb–Jun 2026"],
+        ],
+    )
+
+
+def repatriation_preliminary() -> tuple[dict, dict]:
+    page = fetch("https://ohss.dhs.gov/khsm/dhs-repatriations").decode("utf-8", "replace")
+    links = re.findall(r'href="(/sites/default/files/\d{4}-\d{2}/[^"]*Repatriations[^"]+\.xlsx)"', page, re.I)
+    if not links:
+        raise SystemExit("OHSS repatriations page has no dated workbook.")
+    workbook = openpyxl.load_workbook(io.BytesIO(fetch("https://ohss.dhs.gov" + max(links))), data_only=True)
+    months: dict[int, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
+    for year, month, kind, qty in workbook["Monthly Repatriation Type"].iter_rows(min_row=2, values_only=True):
+        if isinstance(year, int) and isinstance(kind, str) and isinstance(qty, (int, float)):
+            months[year][kind].add(str(month))
+    totals: dict[int, dict[str, float]] = defaultdict(dict)
+    for year, kind, qty in workbook["Annual Repatriation Type"].iter_rows(min_row=2, values_only=True):
+        if isinstance(year, int) and isinstance(kind, str) and isinstance(qty, (int, float)):
+            totals[year][kind] = float(qty)
+    require(170_000 <= totals[2023]["Removals"] <= 190_000, f"Workbook FY2023 removals were {totals[2023]['Removals']}")
+    require(280_000 <= totals[2023]["Enforcement Returns"] <= 295_000, f"Workbook FY2023 returns were {totals[2023]['Enforcement Returns']}")
+    removal_points = []
+    return_points = []
+    for year in sorted(totals):
+        if year <= 2023:
+            continue
+        if len(months[year]["Removals"]) >= 12:
+            removal_points.append([f"{year}-09-01", int(round(totals[year]["Removals"]))])
+        if len(months[year]["Enforcement Returns"]) >= 12:
+            return_points.append([f"{year}-09-01", int(round(totals[year]["Enforcement Returns"]))])
+    require(removal_points == [["2024-09-01", 329990]], f"Later removals were {removal_points}")
+    require(return_points == [["2024-09-01", 355290]], f"Later returns were {return_points}")
+    source = "Office of Homeland Security Statistics, repatriations workbook"
+    url = "https://ohss.dhs.gov/khsm/dhs-repatriations"
+    removals_marker = marker(
+        source, url,
+        "Open diamond is fiscal 2024 removals from the OHSS workbook, the same measure as the yearbook. "
+        f"That workbook’s fiscal 2023 removals are {int(round(totals[2023]['Removals'])):,}, beside 183,360 in the later yearbook. "
+        "Fiscal 2025 in the file is only October and November, so it is not drawn.",
+        removal_points,
+    )
+    returns_marker = marker(
+        source, url,
+        "Open diamond is fiscal 2024 enforcement returns from the same workbook. "
+        f"Its fiscal 2023 total is {int(round(totals[2023]['Enforcement Returns'])):,}, beside 289,070 in the yearbook. "
+        "A partial fiscal 2025 is not drawn.",
+        return_points,
+    )
+    return removals_marker, returns_marker
+
+
 def build() -> dict:
     bls = bls_history()
     wages = real_hourly(bls["hourly"], bls["cpi_sa"])
@@ -608,7 +844,12 @@ def build() -> dict:
     delayed_care = care_cost()
     border = southwest_border()
     border_later = border_preliminary()
+    debt_later = debt_preliminary()
+    abortion_census_later, abortion_recent_later = abortion_preliminary(recent_abortions)
+    murder_later = murder_preliminary(value_on(murders, "2025-07-01"))
+    uninsured_later = uninsured_preliminary()
     removals, returns = repatriations()
+    removal_later, return_later = repatriation_preliminary()
 
     june_2022 = value_on(cpi_change, "2022-06-01")
     require(june_2022 is not None and 8.9 <= june_2022 <= 9.3, f"CPI June 2022 was {june_2022}, not about 9.1")
@@ -804,7 +1045,7 @@ def build() -> dict:
             "Number of abortions", "Annual", "Not seasonally adjusted",
             "Guttmacher Institute, Abortion Provider Census, national estimates, 1973–2020",
             "https://www.guttmacher.org/report/pregnancies-births-abortions-in-united-states-1973-2020",
-            "Clinician-provided abortions from the provider census. This count stops in 2020. It is not extended with the monthly study, which uses a different method. It does not include self-managed abortions.",
+            "Clinician-provided abortions from the provider census. This count stops in 2020. It does not include self-managed abortions.",
             0, abortion_counts,
         ),
         series_record(
@@ -888,9 +1129,19 @@ def build() -> dict:
             0, returns,
         ),
     ]
+    later_markers = {
+        "debt": debt_later,
+        "abortions": abortion_census_later,
+        "abortions-recent": abortion_recent_later,
+        "uninsured-long": uninsured_later,
+        "homicide": murder_later,
+        "border": border_later,
+        "removals": removal_later,
+        "returns": return_later,
+    }
     for record in series:
-        if record["id"] == "border":
-            record["preliminary"] = border_later
+        if record["id"] in later_markers:
+            record["preliminary"] = later_markers[record["id"]]
     return {
         "updated": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
         "series": series,

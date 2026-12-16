@@ -51177,7 +51177,7 @@
         ],
         [
           "2026-12-01",
-          6939.3301
+          6953.6899
         ]
       ]
     },
@@ -51537,7 +51537,18 @@
           "2025-09-01",
           123.3
         ]
-      ]
+      ],
+      "preliminary": {
+        "source": "U.S. Treasury, Debt to the Penny, and Bureau of Economic Analysis Table 1.1.5",
+        "sourceUrl": "https://fiscaldata.treasury.gov/datasets/debt-to-the-penny/debt-to-the-penny",
+        "note": "Open diamond is gross federal debt on September 30, 2026, divided by the average of that fiscal year\u2019s four quarters of GDP. The same calculation for fiscal 2025 is 123.5 percent, beside 123.3 in the budget table.",
+        "points": [
+          [
+            "2026-09-01",
+            124.6
+          ]
+        ]
+      }
     },
     {
       "id": "abortions",
@@ -51548,7 +51559,7 @@
       "adjustment": "Not seasonally adjusted",
       "source": "Guttmacher Institute, Abortion Provider Census, national estimates, 1973\u20132020",
       "sourceUrl": "https://www.guttmacher.org/report/pregnancies-births-abortions-in-united-states-1973-2020",
-      "note": "Clinician-provided abortions from the provider census. This count stops in 2020. It is not extended with the monthly study, which uses a different method. It does not include self-managed abortions.",
+      "note": "Clinician-provided abortions from the provider census. This count stops in 2020. It does not include self-managed abortions.",
       "decimals": 0,
       "points": [
         [
@@ -51743,7 +51754,31 @@
           "2020-07-01",
           930160.0
         ]
-      ]
+      ],
+      "preliminary": {
+        "source": "Guttmacher Institute, Monthly Abortion Provision Study",
+        "sourceUrl": "https://www.guttmacher.org/monthly-abortion-provision-study",
+        "note": "Open diamonds are the Monthly Abortion Provision Study, not the provider census, and they leave out self-managed abortions. There is no study total for 2021 or 2022. The 2026 diamond is January\u2013July only, scaled by the share those months were of 2025 and rounded to the nearest thousand. It is not a full year.",
+        "points": [
+          [
+            "2023-07-01",
+            1058280.0
+          ],
+          [
+            "2024-07-01",
+            1124460.0
+          ],
+          [
+            "2025-07-01",
+            1129510.0
+          ],
+          [
+            "2026-07-01",
+            1151000,
+            "Jan\u2013Jul pace"
+          ]
+        ]
+      }
     },
     {
       "id": "abortion-rate",
@@ -51975,7 +52010,19 @@
           "2025-07-01",
           1129510.0
         ]
-      ]
+      ],
+      "preliminary": {
+        "source": "Guttmacher Institute, Monthly Abortion Provision Study",
+        "sourceUrl": "https://www.guttmacher.org/monthly-abortion-provision-study",
+        "note": "Open diamond is January\u2013July 2026 from the same study, scaled by the share those months were of 2025 and rounded to the nearest thousand. It is not a full year.",
+        "points": [
+          [
+            "2026-07-01",
+            1151000,
+            "Jan\u2013Jul pace"
+          ]
+        ]
+      }
     },
     {
       "id": "uninsured-long",
@@ -52165,7 +52212,27 @@
           "2024-07-01",
           9.9
         ]
-      ]
+      ],
+      "preliminary": {
+        "source": "National Center for Health Statistics, National Health Interview Survey early release",
+        "sourceUrl": "https://www.cdc.gov/nchs/nhis/early-release/health-insurance-coverage.html",
+        "note": "Open diamonds continue the under-65, point-in-time uninsured rate. The bars are the published 95 percent confidence intervals. The 2025 diamond is the full early-release year. The later diamond is February\u2013June 2026 only, before final weighting.",
+        "points": [
+          [
+            "2025-07-01",
+            10.0,
+            9.3,
+            10.7
+          ],
+          [
+            "2026-04-01",
+            10.7,
+            9.8,
+            11.7,
+            "Feb\u2013Jun 2026"
+          ]
+        ]
+      }
     },
     {
       "id": "uninsured",
@@ -52511,7 +52578,19 @@
           "2025-07-01",
           4.1
         ]
-      ]
+      ],
+      "preliminary": {
+        "source": "Federal Bureau of Investigation, Crime Data Explorer",
+        "sourceUrl": "https://cde.ucr.cjis.gov/LATEST/webapp/#/pages/home",
+        "note": "Open diamond is the 2025 annual rate scaled by the January\u2013September change in the FBI\u2019s monthly murder rates. Agencies reporting September 2026 covered 84 percent of the population. Later months were left out because coverage fell below 80 percent. This is not the FBI\u2019s annual estimate.",
+        "points": [
+          [
+            "2026-07-01",
+            3.4,
+            "Jan\u2013Sep pace"
+          ]
+        ]
+      }
     },
     {
       "id": "overdose",
@@ -53680,7 +53759,18 @@
           "2023-09-01",
           183360.0
         ]
-      ]
+      ],
+      "preliminary": {
+        "source": "Office of Homeland Security Statistics, repatriations workbook",
+        "sourceUrl": "https://ohss.dhs.gov/khsm/dhs-repatriations",
+        "note": "Open diamond is fiscal 2024 removals from the OHSS workbook, the same measure as the yearbook. That workbook\u2019s fiscal 2023 removals are 177,540, beside 183,360 in the later yearbook. Fiscal 2025 in the file is only October and November, so it is not drawn.",
+        "points": [
+          [
+            "2024-09-01",
+            329990
+          ]
+        ]
+      }
     },
     {
       "id": "returns",
@@ -53990,7 +54080,18 @@
           "2023-09-01",
           289070.0
         ]
-      ]
+      ],
+      "preliminary": {
+        "source": "Office of Homeland Security Statistics, repatriations workbook",
+        "sourceUrl": "https://ohss.dhs.gov/khsm/dhs-repatriations",
+        "note": "Open diamond is fiscal 2024 enforcement returns from the same workbook. Its fiscal 2023 total is 288,820, beside 289,070 in the yearbook. A partial fiscal 2025 is not drawn.",
+        "points": [
+          [
+            "2024-09-01",
+            355290
+          ]
+        ]
+      }
     }
   ]
 }

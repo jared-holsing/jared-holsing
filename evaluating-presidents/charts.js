@@ -107,10 +107,24 @@
     return series.preliminary.points.filter(function (point) {
       return point[0] >= bounds.start && point[0] <= bounds.end;
     }).map(function (point) {
-      var marked = [point[0], point[1]];
+      var marked = point.slice();
       marked.preliminary = true;
       return marked;
     });
+  }
+
+  function preliminarySpan(point) {
+    var numbers = [];
+    var label = null;
+    for (var index = 2; index < point.length; index++) {
+      if (typeof point[index] === "number") numbers.push(point[index]);
+      else if (typeof point[index] === "string") label = point[index];
+    }
+    return {
+      low: numbers.length >= 2 ? numbers[0] : null,
+      high: numbers.length >= 2 ? numbers[1] : null,
+      label: label
+    };
   }
 
   function niceTicks(min, max) {
@@ -174,7 +188,11 @@
     var hasPoints = points.length > 0;
     var prelim = preliminaryInWindow(series, bounds);
     var values = hasPoints ? points.map(function (point) { return point[1]; }) : [];
-    prelim.forEach(function (point) { values.push(point[1]); });
+    prelim.forEach(function (point) {
+      values.push(point[1]);
+      var span = preliminarySpan(point);
+      if (span.low !== null) values.push(span.low, span.high);
+    });
     if (!values.length) values = [0, 1];
     var low = Math.min.apply(null, values);
     var high = Math.max.apply(null, values);
@@ -298,6 +316,27 @@
       prelim.forEach(function (point) {
         var cx = x(point[0]);
         var cy = y(point[1]);
+        var span = preliminarySpan(point);
+        if (span.low !== null) {
+          var whisker = document.createElementNS("http://www.w3.org/2000/svg", "line");
+          whisker.setAttribute("x1", cx.toFixed(2));
+          whisker.setAttribute("x2", cx.toFixed(2));
+          whisker.setAttribute("y1", y(span.low).toFixed(2));
+          whisker.setAttribute("y2", y(span.high).toFixed(2));
+          whisker.setAttribute("stroke", "#1c1c1a");
+          whisker.setAttribute("stroke-width", "1.4");
+          svg.appendChild(whisker);
+          [span.low, span.high].forEach(function (end) {
+            var cap = document.createElementNS("http://www.w3.org/2000/svg", "line");
+            cap.setAttribute("x1", (cx - 5).toFixed(2));
+            cap.setAttribute("x2", (cx + 5).toFixed(2));
+            cap.setAttribute("y1", y(end).toFixed(2));
+            cap.setAttribute("y2", y(end).toFixed(2));
+            cap.setAttribute("stroke", "#1c1c1a");
+            cap.setAttribute("stroke-width", "1.4");
+            svg.appendChild(cap);
+          });
+        }
         var size = 6;
         var mark = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
         mark.setAttribute("points", [
@@ -355,7 +394,8 @@
   }
 
   function setReadout(card, series, point) {
-    var text = formatValue(point[1], series.decimals) + " · " + formatWhen(point[0], series);
+    var when = preliminarySpan(point).label || formatWhen(point[0], series);
+    var text = formatValue(point[1], series.decimals) + " · " + when;
     if (point.preliminary) text += " · preliminary";
     card.querySelector(".chart-readout").textContent = text;
   }
@@ -540,7 +580,7 @@
     renderAll();
   }
 
-  fetch("data/series.json?v=5")
+  fetch("data/series.json?v=6")
     .then(function (response) {
       if (!response.ok) throw new Error(String(response.status));
       return response.json();

@@ -140,6 +140,16 @@ body {
 .party-legend .dem { background: #d5e3f5; }
 .party-legend .rep { background: #f3cfcf; }
 
+.party-legend .swatch.mark {
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-right: 0.48rem;
+  background: #fffdf8;
+  border: 1.5px solid #1c1c1a;
+  transform: rotate(45deg);
+  vertical-align: 0.05rem;
+}
+
 @media (max-width: 720px) {
   .econ-controls {
     position: static;
