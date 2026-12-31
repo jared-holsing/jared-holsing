@@ -1,5 +1,5 @@
 (function () {
-  var DATA_URL = "/tournament-tracker/data/latest.json";
+  var DATA_URL = "/ncaa_tournament/data/latest.json";
   var WORKER_URL = window.TRACKER_WORKER_URL || "";
   var state = {
     data: null,

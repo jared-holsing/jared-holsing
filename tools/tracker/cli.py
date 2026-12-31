@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parent.parent
-LATEST_PATH = REPO / "tournament-tracker" / "data" / "latest.json"
+LATEST_PATH = REPO / "ncaa_tournament" / "data" / "latest.json"
 OVERRIDES_PATH = ROOT / "overrides.json"
 
 

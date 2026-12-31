@@ -1,6 +1,6 @@
 # NCAA Tournament refresh Worker
 
-This Worker starts the GitHub Action that rebuilds `tournament-tracker/data/latest.json`. It holds the GitHub token. The page never sees that token.
+This Worker starts the GitHub Action that rebuilds `ncaa_tournament/data/latest.json`. It holds the GitHub token. The page never sees that token.
 
 The Action is the authority for the 24-hour limit. The Worker’s KV timestamp is only a first filter.
 

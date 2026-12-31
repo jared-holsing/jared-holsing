@@ -78,7 +78,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add tournament-tracker/data/latest.json
+          git add ncaa_tournament/data/latest.json
           if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "Derived file is unchanged."
@@ -87,7 +87,7 @@ jobs:
           git commit -m "Update the derived tournament tracker data."
           git push
           echo "changed=true" >> "$GITHUB_OUTPUT"
-          generated_at=$(python3 -c 'import json; print(json.load(open("tournament-tracker/data/latest.json"))["generatedAt"])')
+          generated_at=$(python3 -c 'import json; print(json.load(open("ncaa_tournament/data/latest.json"))["generatedAt"])')
           echo "generated_at=$generated_at" >> "$GITHUB_OUTPUT"
 
       - name: Deploy GitHub Pages
@@ -109,7 +109,7 @@ jobs:
           python3 - <<'PY'
           import json, os, time, urllib.request
           expected = os.environ["EXPECTED_GENERATED_AT"]
-          url = "https://jaredholsing.com/tournament-tracker/data/latest.json"
+          url = "https://jaredholsing.com/ncaa_tournament/data/latest.json"
           deadline = time.time() + 12 * 60
           last = None
           while time.time() < deadline:

@@ -20,7 +20,7 @@ from .names import normalize_name
 ROOT = Path(__file__).resolve().parent
 CACHE_DIR = ROOT / "cache"
 CONFIG_PATH = ROOT / "config.json"
-USER_AGENT = "jaredholsing-tournament-tracker/1.0 (+https://jaredholsing.com/tournament-tracker/)"
+USER_AGENT = "jaredholsing-ncaa_tournament/1.0 (+https://jaredholsing.com/ncaa_tournament/)"
 
 
 class FetchError(RuntimeError):

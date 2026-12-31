@@ -1,6 +1,6 @@
 # Tournament tracker pipeline
 
-Python tools that fetch CollegeBasketballData.com results, compute Résumé rank, and write the derived `tournament-tracker/data/latest.json` file.
+Python tools that fetch CollegeBasketballData.com results, compute Résumé rank, and write the derived `ncaa_tournament/data/latest.json` file.
 
 Raw API responses stay in `tools/tracker/cache/`, which is gitignored. Do not commit that folder.
 

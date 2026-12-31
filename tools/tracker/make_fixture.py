@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "tournament-tracker" / "data" / "latest.json"
+OUT = ROOT / "ncaa_tournament" / "data" / "latest.json"
 
 CONFERENCES = [
     "Amber", "Birch", "Cedar", "Drift", "Elm", "Flint", "Grove", "Harbor",
