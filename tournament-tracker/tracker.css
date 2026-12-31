@@ -93,6 +93,8 @@ h3 { font-size: 1rem; margin: 1.1rem 0 0.4rem; }
 .swatch.atLarge { border-radius: 50%; background: #1D4ED8; }
 .swatch.out { border-radius: 50%; border: 1.5px solid #6B675E; background: transparent; }
 .swatch.searched { border-radius: 50%; background: #FFD400; box-shadow: 0 0 0 2px #1c1c1a; }
+.swatch.median { width: 1rem; height: 0; border-top: 2px solid #8a8680; }
+[hidden] { display: none !important; }
 .chart-frame {
   display: flex;
   align-items: stretch;

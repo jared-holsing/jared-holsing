@@ -10,7 +10,7 @@ on:
       - "tools/tracker/**"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -49,9 +49,14 @@ jobs:
           CBBD_API_KEY: ${{ secrets.CBBD_API_KEY }}
         run: PYTHONPATH=. python3 -m tools.tracker build
 
-      - name: Upload derived latest.json
-        uses: actions/upload-artifact@v4
-        with:
-          name: tracker-latest
-          path: tournament-tracker/data/latest.json
-          if-no-files-found: error
+      - name: Commit derived latest.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tournament-tracker/data/latest.json
+          if git diff --cached --quiet; then
+            echo "Derived file is unchanged."
+            exit 0
+          fi
+          git commit -m "Update the derived tournament tracker data."
+          git push

@@ -300,8 +300,8 @@
     var desktop = window.innerWidth >= 1100;
     var col = desktop ? Math.max(34, Math.floor((Math.min(window.innerWidth, 1400) - 80) / conferences.length)) : 34;
     var width = Math.max(conferences.length * col, 320);
-    var height = window.innerWidth < 720 ? 620 : 680;
-    return { col: col, width: width, height: height, top: 36, bottom: 78, left: 8, right: 8 };
+    var height = window.innerWidth < 720 ? 620 : 700;
+    return { col: col, width: width, height: height, top: 42, bottom: 108, left: 8, right: 8 };
   }
 
   function yForRank(rank, metrics, teamCount) {
@@ -350,12 +350,20 @@
     cutoff.setAttribute("stroke-dasharray", "5 4");
     cutoff.setAttribute("stroke-width", "1");
     svg.appendChild(cutoff);
+    var cutoffText = "At-large cutoff: No. " + state.data.cutoffRank;
+    var cutoffBg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    cutoffBg.setAttribute("x", "4");
+    cutoffBg.setAttribute("y", String(Math.max(18, cutoffY - 18)));
+    cutoffBg.setAttribute("width", "148");
+    cutoffBg.setAttribute("height", "16");
+    cutoffBg.setAttribute("fill", "#f3eee4");
+    svg.appendChild(cutoffBg);
     var cutoffLabel = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    cutoffLabel.setAttribute("x", "6");
-    cutoffLabel.setAttribute("y", String(Math.max(12, cutoffY - 6)));
+    cutoffLabel.setAttribute("x", "8");
+    cutoffLabel.setAttribute("y", String(Math.max(30, cutoffY - 6)));
     cutoffLabel.setAttribute("fill", "#1c1c1a");
     cutoffLabel.setAttribute("font-size", "12");
-    cutoffLabel.textContent = "At-large cutoff: No. " + state.data.cutoffRank;
+    cutoffLabel.textContent = cutoffText;
     svg.appendChild(cutoffLabel);
 
     state.data.conferences.forEach(function (conference, index) {
@@ -391,11 +399,11 @@
 
       var name = document.createElementNS("http://www.w3.org/2000/svg", "text");
       name.setAttribute("x", String(x));
-      name.setAttribute("y", String(metrics.height - 58));
+      name.setAttribute("y", String(metrics.height - 86));
       name.setAttribute("text-anchor", "end");
       name.setAttribute("font-size", "11");
       name.setAttribute("fill", selectedHere ? "#1c1c1a" : "#3a3a36");
-      name.setAttribute("transform", "rotate(-60 " + x + " " + (metrics.height - 58) + ")");
+      name.setAttribute("transform", "rotate(-60 " + x + " " + (metrics.height - 86) + ")");
       name.textContent = conference.abbreviation || conference.shortName;
       svg.appendChild(name);
     });
@@ -460,8 +468,10 @@
 
     if (searched) {
       var label = document.createElementNS("http://www.w3.org/2000/svg", "text");
-      label.setAttribute("x", String(x + 14));
+      var labelOnLeft = x > metrics.width - 120;
+      label.setAttribute("x", String(labelOnLeft ? x - 14 : x + 14));
       label.setAttribute("y", String(y + 4));
+      label.setAttribute("text-anchor", labelOnLeft ? "end" : "start");
       label.setAttribute("font-size", "12");
       label.setAttribute("fill", "#1c1c1a");
       label.textContent = team.name;
