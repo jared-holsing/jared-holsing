@@ -103,6 +103,7 @@ h3 { font-size: 1rem; margin: 1.1rem 0 0.4rem; }
   background: #f3eee4;
 }
 .chart-axis { flex: 0 0 3.1rem; position: relative; }
+.cutoff-line { margin: 0.45rem 0 0.35rem; font-size: 0.95rem; }
 .chart-scroll { flex: 1; overflow-x: auto; overflow-y: hidden; }
 .chart-plot { position: relative; min-height: 620px; }
 .chart-plot svg { display: block; }

@@ -38,6 +38,7 @@
     scroll: document.getElementById("chart-scroll"),
     axis: document.getElementById("chart-axis"),
     hint: document.getElementById("chart-hint"),
+    cutoffLine: document.getElementById("cutoff-line"),
     tooltip: document.getElementById("tooltip"),
     tooltipText: document.getElementById("tooltip-text"),
     tooltipSelect: document.getElementById("tooltip-select"),
@@ -263,6 +264,7 @@
     addDef("Résumé rank", "No. " + team.rank);
     addDef("Weekly change", rankChangeText(team));
     if (team.ineligible) addDef("Eligibility", "Not eligible for the tournament");
+    els.status.hidden = true;
     addDef("Record", team.record || "Not available");
     addDef("Conference", conferenceOf(team).name);
     addDef("Conference record", (team.conferenceRecord || "Not available") + (team.conferenceRank ? ", " + team.conferenceRank + placeSuffix(team.conferenceRank) + " in conference" : ""));
@@ -363,21 +365,7 @@
     cutoff.setAttribute("stroke-dasharray", "5 4");
     cutoff.setAttribute("stroke-width", "1");
     svg.appendChild(cutoff);
-    var cutoffText = "At-large cutoff: No. " + state.data.cutoffRank;
-    var cutoffBg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-    cutoffBg.setAttribute("x", "4");
-    cutoffBg.setAttribute("y", String(Math.max(18, cutoffY - 18)));
-    cutoffBg.setAttribute("width", "148");
-    cutoffBg.setAttribute("height", "16");
-    cutoffBg.setAttribute("fill", "#f3eee4");
-    svg.appendChild(cutoffBg);
-    var cutoffLabel = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    cutoffLabel.setAttribute("x", "8");
-    cutoffLabel.setAttribute("y", String(Math.max(30, cutoffY - 6)));
-    cutoffLabel.setAttribute("fill", "#1c1c1a");
-    cutoffLabel.setAttribute("font-size", "12");
-    cutoffLabel.textContent = cutoffText;
-    svg.appendChild(cutoffLabel);
+    setText(els.cutoffLine, "At-large cutoff: No. " + state.data.cutoffRank);
 
     state.data.conferences.forEach(function (conference, index) {
       var x = index * metrics.col + metrics.col / 2;

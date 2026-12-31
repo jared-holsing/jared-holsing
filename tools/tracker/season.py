@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from .names import find_team, index_teams_by_name
@@ -175,7 +175,14 @@ def build_latest(season_data: dict, overrides: dict, config: dict, previous: dic
     ineligible_ids = resolve_ineligible(teams, overrides)
 
     previous_ranks = {}
-    if previous:
+    previous_is_weekly = False
+    if previous and previous.get("generatedAt"):
+        try:
+            previous_time = datetime.fromisoformat(previous["generatedAt"].replace("Z", "+00:00"))
+            previous_is_weekly = datetime.now(timezone.utc) - previous_time >= timedelta(days=6)
+        except ValueError:
+            previous_is_weekly = False
+    if previous_is_weekly:
         for team in previous.get("teams") or []:
             previous_ranks[team["id"]] = team.get("rank")
 
