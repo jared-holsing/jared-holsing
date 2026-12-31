@@ -101,6 +101,7 @@
     }
     if (team.status === "atLarge") {
       var above = Math.max(team.spotsFromCutoff || 0, 0);
+      if (above === 0) return "In, on the cutoff. Projected at-large team.";
       return "In, by " + above + (above === 1 ? " spot." : " spots.") + " Projected at-large team.";
     }
     var below = Math.abs(team.spotsFromCutoff || 0);
@@ -168,9 +169,20 @@
     els.grid.appendChild(dd);
   }
 
+  var SEARCH_ALIASES = {
+    uconn: ["connecticut"],
+    connecticut: ["uconn"],
+    "ole miss": ["mississippi"],
+    mississippi: ["ole miss"],
+    "nc state": ["north carolina state"],
+    "st johns": ["saint johns", "st johns"],
+    "saint marys": ["st marys"]
+  };
+
   function labelsFor(team) {
     var labels = [team.name].concat(team.aliases || []);
-    return labels;
+    var extra = SEARCH_ALIASES[normalize(team.name)] || [];
+    return labels.concat(extra);
   }
 
   function matchScore(team, query) {
@@ -250,6 +262,7 @@
     clearNode(els.grid);
     addDef("Résumé rank", "No. " + team.rank);
     addDef("Weekly change", rankChangeText(team));
+    if (team.ineligible) addDef("Eligibility", "Not eligible for the tournament");
     addDef("Record", team.record || "Not available");
     addDef("Conference", conferenceOf(team).name);
     addDef("Conference record", (team.conferenceRecord || "Not available") + (team.conferenceRank ? ", " + team.conferenceRank + placeSuffix(team.conferenceRank) + " in conference" : ""));

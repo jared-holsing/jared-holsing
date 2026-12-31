@@ -151,13 +151,14 @@ def fetch_games(season: int) -> list[dict]:
 
 def _aliases_for(team: dict) -> list[str]:
     aliases = []
-    for key in ("abbreviation", "displayName", "shortDisplayName", "mascot"):
+    for key in ("abbreviation", "shortDisplayName"):
         value = team.get(key)
         if value and value not in aliases and value != team.get("school"):
             aliases.append(value)
     school = team.get("school") or ""
     extra = {
         "Connecticut": ["UConn"],
+        "UConn": ["Connecticut"],
         "North Carolina State": ["NC State", "N.C. State"],
         "Miami": ["Miami FL", "Miami Florida", "Miami (FL)"],
         "Miami FL": ["Miami FL", "Miami Florida", "Miami (FL)"],
