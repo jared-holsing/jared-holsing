@@ -1,0 +1,34 @@
+{
+  "tunedOn": [
+    2023,
+    2024,
+    2025
+  ],
+  "testedOn": 2026,
+  "parameters": {
+    "ridge": 0.25,
+    "marginCap": 20,
+    "sigma": 8.0
+  },
+  "tuneHits": 103,
+  "tuneSeasonHits": {
+    "2023": 34,
+    "2024": 34,
+    "2025": 35
+  },
+  "testHits": 35,
+  "testAtLargeSpots": 37,
+  "testMisses": [
+    "SMU",
+    "Texas"
+  ],
+  "testFalseIn": [
+    "New Mexico",
+    "San Diego State"
+  ],
+  "testMissingAutomatic": [],
+  "testMissingAtLarge": [],
+  "passThreshold": 32,
+  "passed": true,
+  "note": "2026 was not used for tuning."
+}
