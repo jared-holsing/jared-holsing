@@ -1,0 +1,7 @@
+tools/tracker/cache/*
+!tools/tracker/cache/.gitkeep
+tools/tracker/**/__pycache__/
+**/__pycache__/
+*.pyc
+.env
+.venv/

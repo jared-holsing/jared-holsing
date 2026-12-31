@@ -1,0 +1,14 @@
+{
+  "season": 2027,
+  "fieldSize": 76,
+  "leaderRule": "rank",
+  "ridge": 1.0,
+  "marginCap": 20,
+  "sigma": 11,
+  "bubbleStrengthRank": 45,
+  "earlySeasonMedianGames": 8,
+  "minTeams": 350,
+  "maxTeams": 380,
+  "apiBase": "https://api.collegebasketballdata.com",
+  "gamesPageLimit": 3000
+}

@@ -1,0 +1,36 @@
+{
+  "clinched": {},
+  "ineligible": [
+    {
+      "name": "Mercyhurst",
+      "reason": "Transitioning from Division II; not eligible for the 2027 NCAA tournament.",
+      "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_NCAA_Division_I_men%27s_basketball_season"
+    },
+    {
+      "name": "New Haven",
+      "reason": "Transitioning from Division II; not eligible for the 2027 NCAA tournament.",
+      "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_NCAA_Division_I_men%27s_basketball_season"
+    },
+    {
+      "name": "West Georgia",
+      "reason": "Transitioning from Division II; not eligible for the 2027 NCAA tournament.",
+      "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_NCAA_Division_I_men%27s_basketball_season"
+    },
+    {
+      "name": "West Florida",
+      "reason": "First-year transition from Division II; not eligible for the 2027 NCAA tournament.",
+      "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_NCAA_Division_I_men%27s_basketball_season"
+    },
+    {
+      "name": "Detroit Mercy",
+      "reason": "NCAA postseason ban for 2026-27 after missing the APR benchmark.",
+      "source": "https://detroittitans.com/news/2026/5/4/a-statement-on-mens-basketball-apr-report.aspx"
+    },
+    {
+      "name": "Alabama A&M",
+      "reason": "NCAA postseason ban for 2026-27 after APR penalties.",
+      "source": "https://aamusports.com/news/2026/5/5/general-alabama-am-university-receives-ncaa-apr-penalties.aspx"
+    }
+  ],
+  "actualField": []
+}
