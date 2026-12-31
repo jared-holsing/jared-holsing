@@ -25,6 +25,11 @@ function memoryKv() {
         store.set(key, value);
       });
     },
+    delete(key) {
+      return locked(() => {
+        store.delete(key);
+      });
+    },
   };
 }
 
@@ -70,7 +75,7 @@ test("ten simultaneous visitor requests cause at most one dispatch", async () =>
 test("a second request within 24 hours returns recent", async () => {
   assert.equal(dispatchIsRecent("2026-12-31T12:00:00Z", Date.parse("2026-12-31T18:00:00Z")), true);
   const kv = memoryKv();
-  await kv.put("lastDispatchAt", "2026-12-31T12:00:00Z");
+  await kv.put("lastRefreshDispatchAt", "2026-12-31T12:00:00Z");
   let dispatches = 0;
   const result = await startRefresh(envWith(kv), Date.parse("2026-12-31T18:00:00Z"), async () => {
     dispatches += 1;
@@ -118,6 +123,15 @@ test("POST /refresh takes no input and other paths are rejected", async () => {
     env
   );
   assert.equal(foreign.status, 403);
+});
+
+test("a failed dispatch does not lock refresh for 24 hours", async () => {
+  const kv = memoryKv();
+  const env = envWith(kv);
+  await assert.rejects(() =>
+    startRefresh(env, Date.parse("2026-12-31T18:00:00Z"), async () => new Response(null, { status: 404 }))
+  );
+  assert.equal(await kv.get("lastRefreshDispatchAt"), null);
 });
 
 test("the weekly timer skips outside midnight Eastern", async () => {

@@ -10,7 +10,7 @@ GITHUB_REF = "main"
 
 [[kv_namespaces]]
 binding = "REFRESH_KV"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+id = "fad2e724d00f46dd9fdc862157baa118"
 
 [triggers]
 crons = ["5 4 * * MON", "5 5 * * MON"]

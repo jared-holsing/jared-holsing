@@ -44,9 +44,9 @@ function jsonResponse(body, status, origin) {
 let claimChain = Promise.resolve();
 
 async function claimDispatchUnlocked(kv, nowMs) {
-  const last = await kv.get("lastDispatchAt");
+  const last = await kv.get("lastRefreshDispatchAt");
   if (dispatchIsRecent(last, nowMs)) return false;
-  await kv.put("lastDispatchAt", new Date(nowMs).toISOString());
+  await kv.put("lastRefreshDispatchAt", new Date(nowMs).toISOString());
   return true;
 }
 
@@ -86,7 +86,12 @@ export async function dispatchWorkflow(env, fetchImpl = fetch) {
 export async function startRefresh(env, nowMs, fetchImpl = fetch) {
   const allowed = await claimDispatch(env.REFRESH_KV, nowMs);
   if (!allowed) return { state: "recent" };
-  await dispatchWorkflow(env, fetchImpl);
+  try {
+    await dispatchWorkflow(env, fetchImpl);
+  } catch (error) {
+    await env.REFRESH_KV.delete("lastRefreshDispatchAt");
+    throw error;
+  }
   return { state: "started" };
 }
 
