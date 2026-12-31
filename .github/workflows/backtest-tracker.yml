@@ -1,0 +1,72 @@
+name: Backtest tournament tracker
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - cursor/tournament-tracker-ed6e
+    paths:
+      - ".github/workflows/backtest-tracker.yml"
+      - "tools/tracker/**"
+
+permissions:
+  contents: read
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install numpy
+        run: python3 -m pip install numpy
+
+      - name: Confirm API key is present
+        env:
+          CBBD_API_KEY: ${{ secrets.CBBD_API_KEY }}
+        run: |
+          if [ -z "$CBBD_API_KEY" ]; then
+            echo "CBBD_API_KEY is not set in repository secrets."
+            exit 1
+          fi
+          echo "CBBD_API_KEY is set."
+
+      - name: Cache private API responses
+        uses: actions/cache@v4
+        with:
+          path: tools/tracker/cache
+          key: cbbd-cache-v1-${{ github.run_id }}
+          restore-keys: |
+            cbbd-cache-v1-
+
+      - name: Inspect live API fields
+        env:
+          CBBD_API_KEY: ${{ secrets.CBBD_API_KEY }}
+        run: |
+          PYTHONPATH=. python3 -m tools.tracker inspect --season 2026 | tee /tmp/inspect-2026.json
+          PYTHONPATH=. python3 -m tools.tracker inspect --season 2027 | tee /tmp/inspect-2027.json
+
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tools/tracker/tests -v
+
+      - name: Run backtest
+        env:
+          CBBD_API_KEY: ${{ secrets.CBBD_API_KEY }}
+        run: PYTHONPATH=. python3 -m tools.tracker backtest | tee /tmp/backtest.json
+
+      - name: Upload derived reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tracker-backtest
+          path: |
+            /tmp/inspect-2026.json
+            /tmp/inspect-2027.json
+            /tmp/backtest.json
+            tools/tracker/backtest/result.json
+          if-no-files-found: warn
