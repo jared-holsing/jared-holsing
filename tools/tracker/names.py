@@ -45,6 +45,12 @@ ALIASES = {
     "pittsburgh": ["pitt", "pittsburgh"],
     "penn": ["penn", "pennsylvania"],
     "pennsylvania": ["penn", "pennsylvania"],
+    "grambling": ["grambling", "grambling state"],
+    "grambling state": ["grambling", "grambling state"],
+    "saint francis": ["saint francis", "st francis", "saint francis pa", "st francis pa"],
+    "st francis": ["saint francis", "st francis", "saint francis pa", "st francis pa"],
+    "saint francis pa": ["saint francis", "st francis", "saint francis pa", "st francis pa"],
+    "st francis pa": ["saint francis", "st francis", "saint francis pa", "st francis pa"],
 }
 
 
