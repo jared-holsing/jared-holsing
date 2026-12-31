@@ -22,6 +22,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install numpy
+        run: python3 -m pip install numpy
+
       - name: Apply the 24-hour guard
         id: guard
         run: |
@@ -41,10 +44,6 @@ jobs:
           fi
           git commit -m "Record the tournament tracker refresh attempt."
           git push
-
-      - name: Install numpy
-        if: steps.guard.outputs.decision == 'run'
-        run: python3 -m pip install numpy
 
       - name: Confirm API key is present
         if: steps.guard.outputs.decision == 'run'

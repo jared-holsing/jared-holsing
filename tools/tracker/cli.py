@@ -6,11 +6,7 @@ import argparse
 import json
 import sys
 
-from .backtest import run_backtest
-from .fetch import FetchError, getSeason, inspect_sample, load_config
 from .refresh import begin_refresh, season_is_idle
-from .season import build_latest
-from .validate import ValidationError, publish_if_valid, validate_latest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -20,6 +16,8 @@ OVERRIDES_PATH = ROOT / "overrides.json"
 
 
 def cmd_inspect(args) -> int:
+    from .fetch import inspect_sample
+
     sample = inspect_sample(args.season)
     json.dump(sample, sys.stdout, indent=2)
     sys.stdout.write("\n")
@@ -27,6 +25,8 @@ def cmd_inspect(args) -> int:
 
 
 def cmd_backtest(_args) -> int:
+    from .backtest import run_backtest
+
     report = run_backtest()
     json.dump(report, sys.stdout, indent=2)
     sys.stdout.write("\n")
@@ -34,6 +34,10 @@ def cmd_backtest(_args) -> int:
 
 
 def cmd_build(args) -> int:
+    from .fetch import getSeason, load_config
+    from .season import build_latest
+    from .validate import publish_if_valid, validate_latest
+
     config = load_config()
     overrides = json.loads(OVERRIDES_PATH.read_text())
     season_data = getSeason(args.season or config["season"])
@@ -89,6 +93,11 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         return args.func(args)
-    except (FetchError, ValidationError, RuntimeError) as exc:
-        print(str(exc), file=sys.stderr)
-        return 1
+    except Exception as exc:
+        from .fetch import FetchError
+        from .validate import ValidationError
+
+        if isinstance(exc, (FetchError, ValidationError, RuntimeError)):
+            print(str(exc), file=sys.stderr)
+            return 1
+        raise
