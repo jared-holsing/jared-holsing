@@ -63,9 +63,14 @@
     <div class="live" id="live-region" aria-live="polite"></div>
 
     <section class="team-card" id="team-card" hidden>
-      <p class="card-answer" id="card-answer"></p>
-      <p class="card-status" id="card-status"></p>
-      <dl class="card-grid" id="card-grid"></dl>
+      <div class="card-head">
+        <p class="card-answer" id="card-answer"></p>
+        <button type="button" id="card-toggle" aria-expanded="true" aria-controls="card-details">Hide details</button>
+      </div>
+      <div id="card-details">
+        <p class="card-status" id="card-status"></p>
+        <dl class="card-grid" id="card-grid"></dl>
+      </div>
     </section>
 
     <p class="meta" id="meta-line">Loading results…</p>

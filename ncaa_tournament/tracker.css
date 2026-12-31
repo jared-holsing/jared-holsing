@@ -33,10 +33,6 @@ h3 { font-size: 1rem; margin: 1.1rem 0 0.4rem; }
   background: #fffdf8;
   border: 1px solid rgba(28, 28, 26, 0.35);
 }
-#team-search:focus-visible, .clear-search:focus-visible, #retry-load:focus-visible, #tooltip-select:focus-visible, #chart-plot:focus-visible {
-  outline: 2px solid #1c1c1a;
-  outline-offset: 2px;
-}
 #team-list {
   position: absolute;
   z-index: 6;
@@ -75,7 +71,28 @@ h3 { font-size: 1rem; margin: 1.1rem 0 0.4rem; }
   background: #fffdf8;
   max-width: 42rem;
 }
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: flex-start;
+  justify-content: space-between;
+}
 .card-answer { margin: 0; font-size: 1.25rem; font-weight: 650; line-height: 1.3; }
+#card-toggle {
+  flex: 0 0 auto;
+  font: inherit;
+  min-height: 44px;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid #1c1c1a;
+  background: transparent;
+  color: #1c1c1a;
+  cursor: pointer;
+}
+#team-search:focus-visible, .clear-search:focus-visible, #retry-load:focus-visible, #tooltip-select:focus-visible, #chart-plot:focus-visible, #card-toggle:focus-visible {
+  outline: 2px solid #1c1c1a;
+  outline-offset: 2px;
+}
 .card-status { margin: 0.35rem 0 0.8rem; }
 .card-grid {
   display: grid;

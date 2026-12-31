@@ -1,6 +1,7 @@
 (function () {
   var DATA_URL = "/ncaa_tournament/data/latest.json";
   var WORKER_URL = window.TRACKER_WORKER_URL || "";
+  var basePixelRatio = window.devicePixelRatio || 1;
   var state = {
     data: null,
     teamsById: {},
@@ -15,7 +16,8 @@
     tooltipTeam: null,
     keyboardConf: 0,
     keyboardTeam: 0,
-    refreshChecked: false
+    refreshChecked: false,
+    cardCollapsed: false
   };
 
   var els = {
@@ -24,6 +26,8 @@
     clear: document.getElementById("clear-search"),
     empty: document.getElementById("search-empty"),
     card: document.getElementById("team-card"),
+    cardToggle: document.getElementById("card-toggle"),
+    cardDetails: document.getElementById("card-details"),
     answer: document.getElementById("card-answer"),
     status: document.getElementById("card-status"),
     grid: document.getElementById("card-grid"),
@@ -258,8 +262,15 @@
     renderMatches();
   }
 
+  function applyCardCollapse() {
+    els.cardDetails.hidden = state.cardCollapsed;
+    els.cardToggle.setAttribute("aria-expanded", state.cardCollapsed ? "false" : "true");
+    setText(els.cardToggle, state.cardCollapsed ? "Show details" : "Hide details");
+  }
+
   function renderCard(team) {
     els.card.hidden = false;
+    applyCardCollapse();
     setText(els.answer, cardAnswer(team));
     setText(els.status, statusWords(team) + (spotsText(team) ? ". " + spotsText(team) + "." : ""));
     clearNode(els.grid);
@@ -370,6 +381,16 @@
       .catch(function () {
         hideRefreshLine();
       });
+  }
+
+  function chartZoom() {
+    var viewScale = window.visualViewport && window.visualViewport.scale ? window.visualViewport.scale : 1;
+    var pixelScale = (window.devicePixelRatio || 1) / basePixelRatio;
+    return Math.max(1, viewScale, pixelScale);
+  }
+
+  function markerScale() {
+    return Math.max(0.4, 1 / chartZoom());
   }
 
   function chartMetrics() {
@@ -488,20 +509,22 @@
     if (confIndex < 0) return;
     var x = confIndex * metrics.col + metrics.col / 2;
     var y = yForRank(team.rank, metrics, teamCount);
+    var scale = markerScale();
     var group = document.createElementNS("http://www.w3.org/2000/svg", "g");
     var ring = document.createElementNS("http://www.w3.org/2000/svg", "circle");
     ring.setAttribute("cx", String(x));
     ring.setAttribute("cy", String(y));
-    ring.setAttribute("r", searched ? "11" : "6");
+    ring.setAttribute("r", String((searched ? 11 : 6) * scale));
     ring.setAttribute("fill", "#f3eee4");
     group.appendChild(ring);
 
     if (team.status === "clinched" && !searched) {
       var diamond = document.createElementNS("http://www.w3.org/2000/svg", "rect");
-      diamond.setAttribute("x", String(x - 4.5));
-      diamond.setAttribute("y", String(y - 4.5));
-      diamond.setAttribute("width", "9");
-      diamond.setAttribute("height", "9");
+      var half = 4.5 * scale;
+      diamond.setAttribute("x", String(x - half));
+      diamond.setAttribute("y", String(y - half));
+      diamond.setAttribute("width", String(half * 2));
+      diamond.setAttribute("height", String(half * 2));
       diamond.setAttribute("fill", "#0F8F7E");
       diamond.setAttribute("transform", "rotate(45 " + x + " " + y + ")");
       group.appendChild(diamond);
@@ -510,21 +533,21 @@
       dot.setAttribute("cx", String(x));
       dot.setAttribute("cy", String(y));
       if (searched) {
-        dot.setAttribute("r", "8");
+        dot.setAttribute("r", String(8 * scale));
         dot.setAttribute("fill", "#FFD400");
         dot.setAttribute("stroke", "#1c1c1a");
-        dot.setAttribute("stroke-width", "3");
+        dot.setAttribute("stroke-width", String(3 * scale));
       } else if (team.status === "leader") {
-        dot.setAttribute("r", "5.5");
+        dot.setAttribute("r", String(5.5 * scale));
         dot.setAttribute("fill", "#D1490C");
       } else if (team.status === "atLarge") {
-        dot.setAttribute("r", "4.5");
+        dot.setAttribute("r", String(4.5 * scale));
         dot.setAttribute("fill", "#1D4ED8");
       } else {
-        dot.setAttribute("r", "3.4");
+        dot.setAttribute("r", String(3.4 * scale));
         dot.setAttribute("fill", "#f3eee4");
         dot.setAttribute("stroke", "#6B675E");
-        dot.setAttribute("stroke-width", "1.4");
+        dot.setAttribute("stroke-width", String(1.4 * scale));
       }
       group.appendChild(dot);
     }
@@ -554,8 +577,12 @@
 
   function nearestDot(clientX, clientY, radius) {
     var rect = els.plot.getBoundingClientRect();
-    var x = clientX - rect.left;
-    var y = clientY - rect.top;
+    var metrics = chartMetrics();
+    var scaleX = rect.width ? metrics.width / rect.width : 1;
+    var scaleY = rect.height ? metrics.height / rect.height : 1;
+    var x = (clientX - rect.left) * scaleX;
+    var y = (clientY - rect.top) * scaleY;
+    radius = radius * Math.max(scaleX, scaleY);
     var best = null;
     var bestDist = radius;
     state.dots.forEach(function (dot) {
@@ -723,6 +750,10 @@
     els.search.focus();
   });
   els.retry.addEventListener("click", loadData);
+  els.cardToggle.addEventListener("click", function () {
+    state.cardCollapsed = !state.cardCollapsed;
+    applyCardCollapse();
+  });
   els.tooltipSelect.addEventListener("click", function () {
     if (state.tooltipTeam) selectTeam(state.tooltipTeam, true);
     hideTooltip();
@@ -838,9 +869,14 @@
     }
   });
 
-  window.addEventListener("resize", function () {
+  function redrawChart() {
     if (state.data) drawChart();
-  });
+  }
+
+  window.addEventListener("resize", redrawChart);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", redrawChart);
+  }
 
   if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) {
     els.hint.hidden = false;
