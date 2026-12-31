@@ -235,22 +235,45 @@ def getSeason(season: int) -> dict:
     return {"season": season, "teams": teams, "games": games, "conferences": conferences}
 
 
+def _inspect_windows(season: int) -> list[tuple[datetime, datetime]]:
+    start, end = season_window(season)
+    windows = [
+        (start, start + timedelta(days=21)),
+        (datetime(season - 1, 11, 10, tzinfo=timezone.utc), datetime(season - 1, 11, 24, tzinfo=timezone.utc)),
+        (datetime(season - 1, 12, 1, tzinfo=timezone.utc), datetime(season - 1, 12, 15, tzinfo=timezone.utc)),
+        (datetime(season, 1, 8, tzinfo=timezone.utc), datetime(season, 1, 22, tzinfo=timezone.utc)),
+        (datetime(season, 2, 1, tzinfo=timezone.utc), datetime(season, 2, 15, tzinfo=timezone.utc)),
+    ]
+    clipped = []
+    now = datetime.now(timezone.utc)
+    for window_start, window_end in windows:
+        if window_start >= end or window_start > now:
+            continue
+        clipped.append((max(window_start, start), min(window_end, end, now + timedelta(days=1))))
+    return clipped
+
+
 def inspect_sample(season: int) -> dict:
     """Fetch one real response and return field names only, for confirmation."""
     teams = api_get("/teams", {"season": season}, season=season, cache_label="teams")
     conferences = api_get("/conferences", season=season, cache_label="conferences")
-    start, _end = season_window(season)
-    sample_end = start + timedelta(days=7)
-    games = api_get(
-        "/games",
-        {
-            "season": season,
-            "startDateRange": _iso(start),
-            "endDateRange": _iso(sample_end),
-        },
-        season=season,
-        cache_label=f"inspect_{season}",
-    )
+    games: list[dict] = []
+    sample_window = None
+    for index, (window_start, window_end) in enumerate(_inspect_windows(season)):
+        rows = api_get(
+            "/games",
+            {
+                "season": season,
+                "startDateRange": _iso(window_start),
+                "endDateRange": _iso(window_end),
+            },
+            season=season,
+            cache_label=f"inspect_{season}_{index}",
+        )
+        if isinstance(rows, list) and rows:
+            games = rows
+            sample_window = {"start": _iso(window_start), "end": _iso(window_end)}
+            break
     team = teams[0] if teams else {}
     game = games[0] if games else {}
     conference = conferences[0] if conferences else {}
@@ -259,11 +282,14 @@ def inspect_sample(season: int) -> dict:
         for row in games
         if row.get("homeConferenceId") is None or row.get("awayConferenceId") is None
     ]
+    neutral_games = [row for row in games if row.get("neutralSite") is True]
+    conference_games = [row for row in games if row.get("conferenceGame") is True]
     return {
         "season": season,
         "teamCount": len(teams),
         "conferenceCount": len(conferences),
         "sampleGameCount": len(games),
+        "sampleWindow": sample_window,
         "teamFields": sorted(team.keys()),
         "gameFields": sorted(game.keys()),
         "conferenceFields": sorted(conference.keys()),
@@ -271,6 +297,10 @@ def inspect_sample(season: int) -> dict:
         "sampleSeasonLabel": game.get("seasonLabel"),
         "neutralSitePresent": "neutralSite" in game,
         "conferenceGamePresent": "conferenceGame" in game,
+        "neutralSiteTrueInSample": len(neutral_games),
+        "conferenceGameTrueInSample": len(conference_games),
         "nullConferenceGamesInSample": len(non_d1),
         "sampleHasHomePoints": "homePoints" in game,
+        "sampleStatusValues": sorted({str(row.get("status")) for row in games}),
+        "sampleSeasonTypeValues": sorted({str(row.get("seasonType")) for row in games}),
     }

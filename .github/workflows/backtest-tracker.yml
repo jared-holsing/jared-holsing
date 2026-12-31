@@ -48,6 +48,8 @@ jobs:
         env:
           CBBD_API_KEY: ${{ secrets.CBBD_API_KEY }}
         run: |
+          set -o pipefail
+          PYTHONPATH=. python3 -m tools.tracker inspect --season 2023 | tee /tmp/inspect-2023.json
           PYTHONPATH=. python3 -m tools.tracker inspect --season 2026 | tee /tmp/inspect-2026.json
           PYTHONPATH=. python3 -m tools.tracker inspect --season 2027 | tee /tmp/inspect-2027.json
 
@@ -57,7 +59,9 @@ jobs:
       - name: Run backtest
         env:
           CBBD_API_KEY: ${{ secrets.CBBD_API_KEY }}
-        run: PYTHONPATH=. python3 -m tools.tracker backtest | tee /tmp/backtest.json
+        run: |
+          set -o pipefail
+          PYTHONPATH=. python3 -m tools.tracker backtest | tee /tmp/backtest.json
 
       - name: Upload derived reports
         if: always()
@@ -65,6 +69,7 @@ jobs:
         with:
           name: tracker-backtest
           path: |
+            /tmp/inspect-2023.json
             /tmp/inspect-2026.json
             /tmp/inspect-2027.json
             /tmp/backtest.json

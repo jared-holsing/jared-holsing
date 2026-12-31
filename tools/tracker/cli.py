@@ -67,6 +67,6 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         return args.func(args)
-    except (FetchError, ValidationError) as exc:
+    except (FetchError, ValidationError, RuntimeError) as exc:
         print(str(exc), file=sys.stderr)
         return 1

@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import json
+from difflib import get_close_matches
 from pathlib import Path
 
 from .fetch import getSeason, load_config
-from .names import find_team, index_teams_by_name, names_match
+from .names import find_team, index_teams_by_name, names_match, normalize_name
 from .rank import rank
 from .season import games_for_ranking
 
@@ -25,6 +26,19 @@ def load_fields() -> dict:
     return json.loads(FIELDS_PATH.read_text())
 
 
+def closest_school_names(teams: list[dict], name: str, limit: int = 3) -> list[str]:
+    schools = [team["name"] for team in teams]
+    matches = get_close_matches(name, schools, n=limit, cutoff=0.4)
+    if matches:
+        return matches
+    needle = normalize_name(name)
+    scored = sorted(
+        schools,
+        key=lambda school: abs(len(normalize_name(school)) - len(needle)),
+    )
+    return [school for school in scored if needle[:4] and needle[:4] in normalize_name(school)][:limit]
+
+
 def resolve_field_teams(teams: list[dict], names: list[str]) -> tuple[list[dict], list[str]]:
     index = index_teams_by_name(teams)
     found = []
@@ -41,6 +55,24 @@ def resolve_field_teams(teams: list[dict], names: list[str]) -> tuple[list[dict]
             found.append(team)
             used.add(team["id"])
     return found, missing
+
+
+def unmatched_report(season_payloads: dict[int, dict], fields: dict) -> dict:
+    report = {}
+    for season in (*TUNE_SEASONS, TEST_SEASON):
+        field = fields["seasons"][str(season)]
+        teams = season_payloads[season]["teams"]
+        _auto, missing_auto = resolve_field_teams(teams, field["automatic"])
+        _at_large, missing_at_large = resolve_field_teams(teams, field["atLarge"])
+        missing = missing_auto + missing_at_large
+        report[str(season)] = {
+            "teamCount": len(teams),
+            "gameCount": len(season_payloads[season]["games"]),
+            "missingAutomatic": missing_auto,
+            "missingAtLarge": missing_at_large,
+            "suggestions": {name: closest_school_names(teams, name) for name in missing},
+        }
+    return report
 
 
 def predict_at_large(teams: list[dict], rankings: list[dict], automatic_ids: set[str], spots: int) -> list[dict]:
@@ -113,7 +145,19 @@ def tune(season_payloads: dict[int, dict], fields: dict) -> dict:
                 ):
                     best = trial
     if best is None:
-        raise RuntimeError("No tuning trial matched every historical team name.")
+        unmatched = [
+            {
+                "ridge": trial["ridge"],
+                "marginCap": trial["marginCap"],
+                "sigma": trial["sigma"],
+                "unmatched": trial["unmatched"],
+            }
+            for trial in trials[:1]
+        ]
+        raise RuntimeError(
+            "No tuning trial matched every historical team name. "
+            + json.dumps(unmatched)
+        )
     return {"best": best, "trials": trials}
 
 
@@ -122,6 +166,10 @@ def run_backtest() -> dict:
     payloads = {}
     for season in (*TUNE_SEASONS, TEST_SEASON):
         payloads[season] = getSeason(season)
+    matches = unmatched_report(payloads, fields)
+    if any(row["missingAutomatic"] or row["missingAtLarge"] for row in matches.values()):
+        RESULT_PATH.write_text(json.dumps({"unmatched": matches}, indent=2) + "\n")
+        raise RuntimeError("Historical team names did not match the API: " + json.dumps(matches))
     tuned = tune(payloads, fields)
     config = load_config()
     config.update(
