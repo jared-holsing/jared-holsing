@@ -8,6 +8,7 @@ import sys
 
 from .backtest import run_backtest
 from .fetch import FetchError, getSeason, inspect_sample, load_config
+from .refresh import begin_refresh, season_is_idle
 from .season import build_latest
 from .validate import ValidationError, publish_if_valid, validate_latest
 from pathlib import Path
@@ -48,6 +49,19 @@ def cmd_build(args) -> int:
     return 0
 
 
+def cmd_refresh_guard(_args) -> int:
+    print(begin_refresh())
+    return 0
+
+
+def cmd_refresh_build(args) -> int:
+    previous = json.loads(LATEST_PATH.read_text()) if LATEST_PATH.exists() else None
+    if season_is_idle(previous):
+        print("Off-season: keeping the final data.")
+        return 0
+    return cmd_build(args)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Tournament tracker pipeline")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -63,6 +77,14 @@ def main(argv: list[str] | None = None) -> int:
     build.add_argument("--season", type=int)
     build.add_argument("--dry-run", action="store_true")
     build.set_defaults(func=cmd_build)
+
+    guard = sub.add_parser("refresh-guard", help="Apply the 24-hour refresh guard")
+    guard.set_defaults(func=cmd_refresh_guard)
+
+    refresh_build = sub.add_parser("refresh-build", help="Build latest.json unless the season is idle")
+    refresh_build.add_argument("--season", type=int)
+    refresh_build.add_argument("--dry-run", action="store_true")
+    refresh_build.set_defaults(func=cmd_refresh_build)
 
     args = parser.parse_args(argv)
     try:

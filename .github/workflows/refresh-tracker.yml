@@ -1,0 +1,131 @@
+name: Refresh tournament tracker
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: refresh-tracker
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Apply the 24-hour guard
+        id: guard
+        run: |
+          decision=$(PYTHONPATH=. python3 -m tools.tracker refresh-guard)
+          echo "decision=$decision" >> "$GITHUB_OUTPUT"
+          echo "Guard decision: $decision"
+
+      - name: Record the refresh attempt
+        if: steps.guard.outputs.decision == 'run'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools/tracker/refresh-state.json
+          if git diff --cached --quiet; then
+            echo "Refresh state is unchanged."
+            exit 1
+          fi
+          git commit -m "Record the tournament tracker refresh attempt."
+          git push
+
+      - name: Install numpy
+        if: steps.guard.outputs.decision == 'run'
+        run: python3 -m pip install numpy
+
+      - name: Confirm API key is present
+        if: steps.guard.outputs.decision == 'run'
+        env:
+          CBBD_API_KEY: ${{ secrets.CBBD_API_KEY }}
+        run: |
+          if [ -z "$CBBD_API_KEY" ]; then
+            echo "CBBD_API_KEY is not set in repository secrets."
+            exit 1
+          fi
+          echo "CBBD_API_KEY is set."
+
+      - name: Cache private API responses
+        if: steps.guard.outputs.decision == 'run'
+        uses: actions/cache@v4
+        with:
+          path: tools/tracker/cache
+          key: cbbd-cache-v1-${{ github.run_id }}
+          restore-keys: |
+            cbbd-cache-v1-
+
+      - name: Build derived latest.json
+        if: steps.guard.outputs.decision == 'run'
+        env:
+          CBBD_API_KEY: ${{ secrets.CBBD_API_KEY }}
+        run: PYTHONPATH=. python3 -m tools.tracker refresh-build
+
+      - name: Commit derived latest.json
+        id: commit
+        if: steps.guard.outputs.decision == 'run'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tournament-tracker/data/latest.json
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Derived file is unchanged."
+            exit 0
+          fi
+          git commit -m "Update the derived tournament tracker data."
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          generated_at=$(python3 -c 'import json; print(json.load(open("tournament-tracker/data/latest.json"))["generatedAt"])')
+          echo "generated_at=$generated_at" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy GitHub Pages
+        if: steps.guard.outputs.decision == 'run' && steps.commit.outputs.changed == 'true' && github.ref == 'refs/heads/main'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          curl -sf -X POST \
+            -H "Authorization: Bearer ${GITHUB_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/pages/builds"
+
+      - name: Confirm the live file has the new generatedAt
+        if: steps.guard.outputs.decision == 'run' && steps.commit.outputs.changed == 'true' && github.ref == 'refs/heads/main'
+        env:
+          EXPECTED_GENERATED_AT: ${{ steps.commit.outputs.generated_at }}
+        run: |
+          python3 - <<'PY'
+          import json, os, time, urllib.request
+          expected = os.environ["EXPECTED_GENERATED_AT"]
+          url = "https://jaredholsing.com/tournament-tracker/data/latest.json"
+          deadline = time.time() + 12 * 60
+          last = None
+          while time.time() < deadline:
+              request = urllib.request.Request(
+                  url + "?t=" + str(int(time.time())),
+                  headers={"Cache-Control": "no-cache", "Pragma": "no-cache"},
+              )
+              try:
+                  with urllib.request.urlopen(request, timeout=20) as response:
+                      payload = json.load(response)
+                  last = payload.get("generatedAt")
+                  if last == expected:
+                      print("Live latest.json has generatedAt", last)
+                      raise SystemExit(0)
+              except Exception as exc:
+                  last = str(exc)
+              time.sleep(20)
+          raise SystemExit("Live latest.json did not show generatedAt " + expected + "; last saw " + str(last))
+          PY

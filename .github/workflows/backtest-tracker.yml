@@ -7,7 +7,10 @@ on:
       - cursor/tournament-tracker-ed6e
     paths:
       - ".github/workflows/backtest-tracker.yml"
-      - "tools/tracker/**"
+      - "tools/tracker/backtest.py"
+      - "tools/tracker/rank.py"
+      - "tools/tracker/project.py"
+      - "tools/tracker/backtest/**"
 
 permissions:
   contents: read

@@ -1,0 +1,16 @@
+name = "ncaa-tournament-refresh"
+main = "src/index.js"
+compatibility_date = "2026-12-31"
+
+[vars]
+GITHUB_OWNER = "jared-holsing"
+GITHUB_REPO = "jared-holsing"
+GITHUB_WORKFLOW = "refresh-tracker.yml"
+GITHUB_REF = "main"
+
+[[kv_namespaces]]
+binding = "REFRESH_KV"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+[triggers]
+crons = ["5 4 * * MON", "5 5 * * MON"]

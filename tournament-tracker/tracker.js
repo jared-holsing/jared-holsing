@@ -1,5 +1,6 @@
 (function () {
   var DATA_URL = "/tournament-tracker/data/latest.json";
+  var WORKER_URL = window.TRACKER_WORKER_URL || "";
   var state = {
     data: null,
     teamsById: {},
@@ -13,7 +14,8 @@
     holdStart: null,
     tooltipTeam: null,
     keyboardConf: 0,
-    keyboardTeam: 0
+    keyboardTeam: 0,
+    refreshChecked: false
   };
 
   var els = {
@@ -306,8 +308,68 @@
     if (team) selectTeam(team, true);
   }
 
+  function dataIsStale(data) {
+    var generated = Date.parse(data.generatedAt);
+    if (isNaN(generated)) return false;
+    return Date.now() - generated >= 24 * 60 * 60 * 1000;
+  }
+
+  function hideRefreshLine() {
+    els.refresh.hidden = true;
+    setText(els.refresh, "");
+  }
+
+  function showRefreshLine(text) {
+    setText(els.refresh, text);
+    els.refresh.hidden = false;
+  }
+
+  function pollForUpdate(originalGeneratedAt, startedAt) {
+    if (Date.now() - startedAt > 5 * 60 * 1000) {
+      hideRefreshLine();
+      return;
+    }
+    fetch(DATA_URL + "?t=" + Date.now(), { cache: "no-store" })
+      .then(function (response) {
+        if (!response.ok) throw new Error("bad status");
+        return response.json();
+      })
+      .then(function (data) {
+        if (data.generatedAt && data.generatedAt !== originalGeneratedAt) {
+          applyData(data, { keepSelection: true });
+          showRefreshLine("Updated just now");
+          return;
+        }
+        setTimeout(function () { pollForUpdate(originalGeneratedAt, startedAt); }, 20000);
+      })
+      .catch(function () {
+        setTimeout(function () { pollForUpdate(originalGeneratedAt, startedAt); }, 20000);
+      });
+  }
+
   function maybeRefresh() {
-    // The Worker is added later. The page must work fully without it.
+    if (state.refreshChecked || !state.data) return;
+    state.refreshChecked = true;
+    if (!dataIsStale(state.data) || !WORKER_URL) return;
+    var originalGeneratedAt = state.data.generatedAt;
+    fetch(WORKER_URL.replace(/\/$/, "") + "/refresh", {
+      method: "POST",
+      headers: { Accept: "application/json" }
+    })
+      .then(function (response) {
+        if (!response.ok) throw new Error("bad status");
+        return response.json();
+      })
+      .then(function (payload) {
+        if (!payload || payload.state !== "started") return;
+        showRefreshLine("Checking for newer results. This can take a few minutes.");
+        setTimeout(function () {
+          pollForUpdate(originalGeneratedAt, Date.now());
+        }, 20000);
+      })
+      .catch(function () {
+        hideRefreshLine();
+      });
   }
 
   function chartMetrics() {
@@ -583,7 +645,7 @@
     return "";
   }
 
-  function applyData(data) {
+  function applyData(data, options) {
     state.data = data;
     state.teamsById = {};
     state.conferencesById = {};
@@ -600,6 +662,16 @@
     setText(els.meta, "Results through " + formatDay(data.gamesThrough) + ". Updated " + formatEastern(data.generatedAt) + ".");
     renderField();
     drawChart();
+    if (options && options.keepSelection && state.selected) {
+      var updated = state.teamsById[state.selected.id];
+      if (updated) {
+        state.selected = updated;
+        renderCard(updated);
+        drawChart();
+        scrollToTeam(updated);
+        return;
+      }
+    }
     restoreFromUrl();
   }
 
