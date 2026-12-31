@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NCAA Tournament</title>
+  <link rel="icon" href="/favicon.jpg">
+  <link rel="stylesheet" href="/site.css">
+  <link rel="stylesheet" href="/tournament-tracker/tracker.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="home" href="/" aria-label="Home">
+      <span class="home-house">
+        <svg class="home-icon" viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M24 2.5 3.5 18.5h6.2V45.5h28.6V18.5H44.5Z" fill="none" stroke="#f3eee4" stroke-width="2.6" stroke-linejoin="round"/>
+        </svg>
+        <span class="home-room"><img src="/favicon.jpg" alt="" width="1024" height="1024"></span>
+      </span>
+    </a>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="project-nav">
+      <span class="nav-toggle-icon" aria-hidden="true"></span>
+      <span class="nav-toggle-text">Projects</span>
+    </button>
+    <nav id="project-nav" aria-label="Projects">
+      <a href="/undocumented-benefits/">Immigrants and public benefits</a>
+      <a href="/housing/">Housing</a>
+      <a href="/nova-basketball/">NoVA Basketball Recruitment</a>
+      <a href="/tournament-tracker/" aria-current="page">NCAA Tournament</a>
+      <a href="/muslims-in-america/">Muslims in America</a>
+      <a href="/dsa/">Democratic Socialists of America (DSA)</a>
+      <a href="/liberty-convo/">Liberty Convo (Fall 2026)</a>
+      <a href="/evaluating-presidents/">Evaluating Presidents</a>
+      <a href="/history-of-rock/">History of Rock</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>NCAA Tournament</h1>
+    <p class="lede">Search for a team to see whether it would make the NCAA tournament if the field were picked today.</p>
+    <p class="fixture-note" id="fixture-note" hidden>This preview uses made-up school names.</p>
+    <p class="season-note" id="season-note" hidden></p>
+    <p class="early-note" id="early-note" hidden>Early season: rankings will move a lot.</p>
+    <p class="actual-note" id="actual-note" hidden>This is the actual tournament field, not a projection.</p>
+
+    <div class="search-block">
+      <label class="search-label" for="team-search">Team</label>
+      <div class="search-row">
+        <div class="combobox">
+          <input id="team-search" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="team-list" aria-haspopup="listbox" autocomplete="off" spellcheck="false" placeholder="Search for a team">
+          <ul id="team-list" role="listbox" hidden></ul>
+        </div>
+        <button type="button" class="clear-search" id="clear-search" hidden>Clear</button>
+      </div>
+      <p class="search-empty" id="search-empty" hidden>No Division I team matches that.</p>
+    </div>
+
+    <p class="load-error" id="load-error" hidden>
+      The rankings could not be loaded.
+      <button type="button" id="retry-load">Try again</button>
+    </p>
+
+    <div class="live" id="live-region" aria-live="polite"></div>
+
+    <section class="team-card" id="team-card" hidden>
+      <p class="card-answer" id="card-answer"></p>
+      <p class="card-status" id="card-status"></p>
+      <dl class="card-grid" id="card-grid"></dl>
+    </section>
+
+    <p class="meta" id="meta-line">Loading results…</p>
+    <p class="refresh-line" id="refresh-line" hidden></p>
+
+    <section class="legend" aria-label="Chart legend">
+      <h2>Legend</h2>
+      <ul>
+        <li><span class="swatch leader" aria-hidden="true"></span> Projected conference champion</li>
+        <li id="legend-clinched" hidden><span class="swatch clinched" aria-hidden="true"></span> Automatic bid clinched</li>
+        <li><span class="swatch atLarge" aria-hidden="true"></span> Projected at-large team</li>
+        <li><span class="swatch out" aria-hidden="true"></span> Not in the projected field</li>
+        <li><span class="swatch searched" aria-hidden="true"></span> Searched team</li>
+      </ul>
+    </section>
+
+    <section class="chart-section">
+      <h2>Résumé rank by conference</h2>
+      <p class="chart-hint" id="chart-hint" hidden>Press and hold a dot for details.</p>
+      <div class="chart-frame" id="chart-frame">
+        <div class="chart-axis" id="chart-axis" aria-hidden="true"></div>
+        <div class="chart-scroll" id="chart-scroll">
+          <div class="chart-plot" id="chart-plot" tabindex="0" role="application" aria-label="Résumé rank chart. Use arrow keys to move between teams and Enter to select."></div>
+        </div>
+      </div>
+      <div class="tooltip" id="tooltip" hidden>
+        <p id="tooltip-text"></p>
+        <button type="button" id="tooltip-select" hidden>Select this team</button>
+      </div>
+    </section>
+
+    <section class="field-section">
+      <h2>The projected field</h2>
+      <div id="field-list"></div>
+      <h3>Last four in</h3>
+      <ol id="last-four"></ol>
+      <h3>First four out</h3>
+      <ol id="first-four"></ol>
+    </section>
+
+    <section class="how-section">
+      <h2>How this works</h2>
+      <p>This is an independent projection, not the selection committee’s ranking. Each team’s Résumé rank comes from game scores: a win over a strong opponent is worth more than a win over a weak one.</p>
+      <p>On the 2026 tournament, after tuning on 2023, 2024, and 2025, this method matched 35 of 37 at-large teams. It missed SMU and Texas.</p>
+      <p>Each conference’s automatic bid goes to the team that has already won its conference tournament. Until that happens, the bid is projected to the highest-ranked eligible team in the conference. The remaining places go to the next teams by Résumé rank.</p>
+      <p>Data provided by CollegeBasketballData.com.</p>
+    </section>
+  </main>
+
+  <script src="/nav.js"></script>
+  <script src="/visit.js"></script>
+  <script src="/tournament-tracker/tracker.js"></script>
+</body>
+</html>

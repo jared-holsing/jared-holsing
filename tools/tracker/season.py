@@ -218,6 +218,7 @@ def build_latest(season_data: dict, overrides: dict, config: dict, previous: dic
                 "id": conference["id"],
                 "name": conference["name"],
                 "shortName": conference["shortName"],
+                "abbreviation": conference.get("abbreviation") or conference["shortName"],
                 "medianRank": mid,
                 "teamsIn": sum(1 for team in members if team["status"] in {"clinched", "leader", "atLarge"}),
             }

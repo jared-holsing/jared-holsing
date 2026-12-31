@@ -1,0 +1,57 @@
+name: Build tournament tracker data
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - cursor/tournament-tracker-ed6e
+    paths:
+      - ".github/workflows/build-tracker-data.yml"
+      - "tools/tracker/**"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install numpy
+        run: python3 -m pip install numpy
+
+      - name: Confirm API key is present
+        env:
+          CBBD_API_KEY: ${{ secrets.CBBD_API_KEY }}
+        run: |
+          if [ -z "$CBBD_API_KEY" ]; then
+            echo "CBBD_API_KEY is not set in repository secrets."
+            exit 1
+          fi
+          echo "CBBD_API_KEY is set."
+
+      - name: Cache private API responses
+        uses: actions/cache@v4
+        with:
+          path: tools/tracker/cache
+          key: cbbd-cache-v1-${{ github.run_id }}
+          restore-keys: |
+            cbbd-cache-v1-
+
+      - name: Build derived latest.json
+        env:
+          CBBD_API_KEY: ${{ secrets.CBBD_API_KEY }}
+        run: PYTHONPATH=. python3 -m tools.tracker build
+
+      - name: Upload derived latest.json
+        uses: actions/upload-artifact@v4
+        with:
+          name: tracker-latest
+          path: tournament-tracker/data/latest.json
+          if-no-files-found: error

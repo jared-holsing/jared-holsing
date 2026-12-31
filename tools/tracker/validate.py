@@ -67,5 +67,5 @@ def publish_if_valid(path: Path, payload: dict, config: dict) -> None:
     validate_latest(payload, config, previous)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".json.tmp")
-    tmp.write_text(json.dumps(payload, indent=2) + "\n")
+    tmp.write_text(json.dumps(payload, separators=(",", ":")) + "\n")
     tmp.replace(path)

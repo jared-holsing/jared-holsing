@@ -12,6 +12,8 @@ class NameTests(unittest.TestCase):
         self.assertTrue(names_match("Miami (FL)", "Miami"))
         self.assertTrue(names_match("Grambling State", "Grambling"))
         self.assertTrue(names_match("Saint Francis", "St. Francis (PA)"))
+        self.assertTrue(names_match("Ole Miss", "Mississippi"))
+        self.assertTrue(names_match("VCU", "Virginia Commonwealth"))
         self.assertEqual(normalize_name("Hawai'i"), "hawaii")
 
 

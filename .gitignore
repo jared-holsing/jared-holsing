@@ -1,5 +1,6 @@
 tools/tracker/cache/*
 !tools/tracker/cache/.gitkeep
+tournament-tracker/data/fixture.json
 tools/tracker/**/__pycache__/
 **/__pycache__/
 *.pyc

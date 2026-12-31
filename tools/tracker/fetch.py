@@ -156,14 +156,22 @@ def _aliases_for(team: dict) -> list[str]:
         if value and value not in aliases and value != team.get("school"):
             aliases.append(value)
     school = team.get("school") or ""
-    if school == "Connecticut":
-        aliases.append("UConn")
-    if school == "North Carolina State":
-        aliases.extend(["NC State", "N.C. State"])
-    if school in {"Miami", "Miami FL"}:
-        aliases.extend(["Miami FL", "Miami Florida"])
-    if school in {"Miami OH", "Miami (OH)"}:
-        aliases.extend(["Miami OH", "Miami Ohio"])
+    extra = {
+        "Connecticut": ["UConn"],
+        "North Carolina State": ["NC State", "N.C. State"],
+        "Miami": ["Miami FL", "Miami Florida", "Miami (FL)"],
+        "Miami FL": ["Miami FL", "Miami Florida", "Miami (FL)"],
+        "Miami OH": ["Miami OH", "Miami Ohio", "Miami (OH)"],
+        "Miami (OH)": ["Miami OH", "Miami Ohio", "Miami (OH)"],
+        "Mississippi": ["Ole Miss"],
+        "Virginia Commonwealth": ["VCU"],
+        "Saint Mary's": ["St Mary's", "Saint Marys", "St Marys"],
+        "St. John's": ["St Johns", "Saint John's", "Saint Johns"],
+        "Saint John's": ["St Johns", "St. John's", "Saint Johns"],
+        "Grambling": ["Grambling State"],
+        "St. Francis (PA)": ["Saint Francis", "St Francis"],
+    }
+    aliases.extend(extra.get(school, []))
     return aliases
 
 

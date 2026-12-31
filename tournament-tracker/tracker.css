@@ -1,0 +1,134 @@
+html, body { margin: 0; background: #f3eee4; color: #1c1c1a; }
+body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+main { max-width: 1400px; margin: 0 auto; padding: 1.4rem 1.15rem 3rem; }
+h1 { font-size: 1.7rem; font-weight: 650; letter-spacing: -0.02em; margin: 0.2rem 0 0.45rem; }
+h2 { font-size: 1.15rem; margin: 1.6rem 0 0.55rem; }
+h3 { font-size: 1rem; margin: 1.1rem 0 0.4rem; }
+.lede { margin: 0; max-width: 42rem; font-size: 1.02rem; line-height: 1.45; }
+.fixture-note, .season-note, .early-note, .actual-note, .meta, .refresh-line, .chart-hint, .search-empty {
+  margin: 0.7rem 0 0;
+  color: #3a3a36;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+.search-block { margin-top: 1.15rem; }
+.search-label {
+  display: block;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 650;
+  margin-bottom: 0.35rem;
+}
+.search-row { display: flex; gap: 0.6rem; align-items: center; }
+.combobox { position: relative; flex: 1; max-width: 36rem; }
+#team-search {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 1.15rem;
+  min-height: 3rem;
+  padding: 0.55rem 0.75rem;
+  color: #1c1c1a;
+  background: #fffdf8;
+  border: 1px solid rgba(28, 28, 26, 0.35);
+}
+#team-search:focus-visible, .clear-search:focus-visible, #retry-load:focus-visible, #tooltip-select:focus-visible, #chart-plot:focus-visible {
+  outline: 2px solid #1c1c1a;
+  outline-offset: 2px;
+}
+#team-list {
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  right: 0;
+  top: calc(100% + 2px);
+  margin: 0;
+  padding: 0.25rem 0;
+  list-style: none;
+  background: #fffdf8;
+  border: 1px solid rgba(28, 28, 26, 0.28);
+  max-height: 22rem;
+  overflow: auto;
+}
+#team-list li {
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  cursor: pointer;
+}
+#team-list li[aria-selected="true"], #team-list li:hover { background: rgba(28, 28, 26, 0.08); }
+#team-list .conf { color: #3a3a36; font-size: 0.88rem; }
+.clear-search, #retry-load, #tooltip-select {
+  font: inherit;
+  min-height: 44px;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid #1c1c1a;
+  background: transparent;
+  color: #1c1c1a;
+  cursor: pointer;
+}
+.load-error { margin-top: 1rem; }
+.team-card {
+  margin-top: 1.1rem;
+  padding: 1rem 1.05rem 0.9rem;
+  border: 1px solid rgba(28, 28, 26, 0.18);
+  background: #fffdf8;
+  max-width: 42rem;
+}
+.card-answer { margin: 0; font-size: 1.25rem; font-weight: 650; line-height: 1.3; }
+.card-status { margin: 0.35rem 0 0.8rem; }
+.card-grid {
+  display: grid;
+  grid-template-columns: 10rem 1fr;
+  gap: 0.35rem 0.8rem;
+  margin: 0;
+}
+.card-grid dt { color: #3a3a36; }
+.card-grid dd { margin: 0; }
+.legend ul { display: flex; flex-wrap: wrap; gap: 0.55rem 1.1rem; margin: 0; padding: 0; list-style: none; }
+.legend li { display: flex; align-items: center; gap: 0.4rem; }
+.swatch { width: 0.9rem; height: 0.9rem; display: inline-block; }
+.swatch.leader { border-radius: 50%; background: #D1490C; }
+.swatch.clinched { background: #0F8F7E; transform: rotate(45deg); width: 0.72rem; height: 0.72rem; }
+.swatch.atLarge { border-radius: 50%; background: #1D4ED8; }
+.swatch.out { border-radius: 50%; border: 1.5px solid #6B675E; background: transparent; }
+.swatch.searched { border-radius: 50%; background: #FFD400; box-shadow: 0 0 0 2px #1c1c1a; }
+.chart-frame {
+  display: flex;
+  align-items: stretch;
+  border-top: 1px solid rgba(28, 28, 26, 0.12);
+  border-bottom: 1px solid rgba(28, 28, 26, 0.12);
+  background: #f3eee4;
+}
+.chart-axis { flex: 0 0 3.1rem; position: relative; }
+.chart-scroll { flex: 1; overflow-x: auto; overflow-y: hidden; }
+.chart-plot { position: relative; min-height: 620px; }
+.chart-plot svg { display: block; }
+.tooltip {
+  position: fixed;
+  z-index: 8;
+  max-width: 16rem;
+  padding: 0.55rem 0.7rem;
+  background: #1c1c1a;
+  color: #f3eee4;
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+.tooltip p { margin: 0; }
+.tooltip button { margin-top: 0.45rem; color: #f3eee4; border-color: #f3eee4; }
+.field-section ol, .field-section ul { margin: 0.2rem 0 0.6rem; padding-left: 1.2rem; }
+.field-conf { margin: 0 0 0.85rem; }
+.field-conf h3 { margin-bottom: 0.2rem; }
+.how-section p { max-width: 42rem; line-height: 1.5; }
+.live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+
+@media (max-width: 720px) {
+  h1 { font-size: 1.4rem; }
+  .card-grid { grid-template-columns: 1fr; gap: 0.1rem 0; }
+  .card-grid dt { margin-top: 0.35rem; }
+  .chart-plot { min-height: 620px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; }
+}
